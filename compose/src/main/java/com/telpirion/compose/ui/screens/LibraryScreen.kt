@@ -1,29 +1,54 @@
 package com.telpirion.compose.ui.screens
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavController
-import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.res.stringResource
 import com.ericmschmidt.classicsreader.data.Library
 import com.ericmschmidt.classicsreader.data.placeholders.PseudoLibrary
+import com.telpirion.compose.navigation.LibraryTab
 import com.telpirion.compose.ui.DevicePreviews
 import com.telpirion.compose.ui.components.ListDetailPane
-import com.telpirion.compose.ui.components.Screen
 import com.telpirion.compose.ui.theme.ReaderTheme
 
 @Composable
 fun LibraryScreen(
+    onOpenWork: (workId: String, isTranslation: Boolean) -> Unit,
     modifier: Modifier = Modifier,
-    screen: Screen,
-    navController: NavController,
-    library: Library? = null
+    initialTab: LibraryTab = LibraryTab.Library,
+    library: Library? = null,
 ) {
-    ListDetailPane(
-        modifier = modifier,
-        navController = navController,
-        screen = screen,
-        library = library
-    )
+    var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
+    val tabs = LibraryTab.entries
+
+    Column(modifier = modifier.fillMaxSize()) {
+        PrimaryTabRow(selectedTabIndex = selectedTab.ordinal) {
+            tabs.forEach { tab ->
+                Tab(
+                    selected = selectedTab == tab,
+                    onClick = { selectedTab = tab },
+                    text = { Text(stringResource(tab.labelRes)) },
+                )
+            }
+        }
+        key(selectedTab) {
+            ListDetailPane(
+                isTranslation = selectedTab == LibraryTab.Translations,
+                onOpenWork = onOpenWork,
+                library = library,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
 }
 
 @DevicePreviews
@@ -31,9 +56,8 @@ fun LibraryScreen(
 private fun LibraryScreenPreview() {
     ReaderTheme {
         LibraryScreen(
-            screen = Screen.Library,
-            navController = rememberNavController(),
-            library = PseudoLibrary()
+            onOpenWork = { _, _ -> },
+            library = PseudoLibrary(),
         )
     }
 }

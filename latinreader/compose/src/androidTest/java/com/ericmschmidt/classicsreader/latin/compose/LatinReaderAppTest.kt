@@ -162,4 +162,27 @@ class LatinReaderAppTest {
         }
         dictionarySearchField.assertTextContains("facio")
     }
+
+    @Test
+    fun verifyFiveNavigationDestinationsAndTabs() {
+        composeTestRule.setContent {
+            ReaderApp(
+                windowSizeClass = calculateFromSize(
+                    size = DpSize(400.dp, 900.dp)
+                )
+            )
+        }
+
+        // Library tab row shows Library and Translations.
+        composeTestRule.onAllNodesWithText("Translations").onFirst().assertIsDisplayed()
+
+        // Reference hosts Dictionary, Vocab, and Grammar tabs.
+        composeTestRule.onAllNodesWithText("Reference").onFirst().performClick()
+        composeTestRule.onAllNodesWithText("Dictionary").onFirst().assertIsDisplayed()
+        composeTestRule.onAllNodesWithText("Grammar").onFirst().assertIsDisplayed()
+
+        // Help hosts Info and Help tabs.
+        composeTestRule.onAllNodesWithText("Help").onFirst().performClick()
+        composeTestRule.onAllNodesWithText("Info").onFirst().assertIsDisplayed()
+    }
 }

@@ -1,9 +1,5 @@
-@file:Suppress("unused")
-
 package com.telpirion.compose.ui
 
-
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -22,8 +18,11 @@ import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -33,94 +32,66 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.compose.currentBackStackEntryAsState
-import androidx.navigation.compose.rememberNavController
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
-import com.telpirion.compose.ui.components.ReaderAppNavHost
+import com.telpirion.compose.navigation.LibraryRoute
+import com.telpirion.compose.navigation.Navigator
+import com.telpirion.compose.navigation.ReaderAppNavDisplay
+import com.telpirion.compose.navigation.ReferenceTab
+import com.telpirion.compose.navigation.TOP_LEVEL_DESTINATIONS
+import com.telpirion.compose.navigation.TopLevelRoute
+import com.telpirion.compose.navigation.rememberNavigationState
 import com.telpirion.compose.ui.components.ReaderTopAppBar
-import com.telpirion.compose.ui.components.Screen
 import com.telpirion.compose.ui.components.TopBarAction
-import com.telpirion.compose.ui.components.navOptionsBuilder
 import com.telpirion.compose.viewmodels.DictionaryUiState
 import com.telpirion.compose.viewmodels.DictionaryViewModel
 import kotlinx.coroutines.launch
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 
-
-private val navigationItems = listOf(
-    Screen.Library,
-    Screen.Recent,
-    Screen.Translation,
-    Screen.Vocab,
-    Screen.Help,
-    Screen.Info,
-    Screen.Settings,
-)
-
-@SuppressLint("FlowOperatorInvokedInComposition")
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ReaderApp(
-    windowSizeClass: WindowSizeClass
+    windowSizeClass: WindowSizeClass,
 ) {
-    val navController = rememberNavController()
+    val navigationState = rememberNavigationState(startRoute = LibraryRoute)
+    val navigator = remember(navigationState) { Navigator(navigationState) }
 
-    // Get the current back stack entry to determine the selected route.
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-
-    // Instantiate the activity-scoped ViewModel
     val dictionaryViewModel: DictionaryViewModel = viewModel(
-        factory = DictionaryViewModel.Factory
+        factory = DictionaryViewModel.Factory,
     )
     val dictionaryUiState by dictionaryViewModel.uiState.collectAsStateWithLifecycle()
 
-    // Get recently read from preferences
     val context = LocalContext.current
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
+    val preferencesFlow = remember(preferencesDataStore) { preferencesDataStore.preferencesFlow() }
+    val preferences by preferencesFlow.collectAsState(initial = PreferencesState())
 
-    val preferences = preferencesDataStore.preferencesFlow().collectAsState(
-        initial = PreferencesState()
-    ).value
-    val currentWorkId = preferences.recentlyRead
-
+    var selectedReferenceTab by rememberSaveable { mutableStateOf(ReferenceTab.Dictionary) }
     var topBarActions by remember { mutableStateOf<List<TopBarAction>>(emptyList()) }
-
-    val navigationFunc: (String) -> Unit = { route ->
-        when (route) {
-            Screen.Recent.route -> {
-                navController.navigate(
-                    route = Screen.Recent.createRoute(currentWorkId, false),
-                    builder = navOptionsBuilder(navController)
-                )
-            }
-
-            else -> navController.navigate(route, navOptionsBuilder(navController))
-        }
-    }
 
     ReaderAppContent(
         dictionaryUiState = dictionaryUiState,
-        onQueryChange = { text -> dictionaryViewModel.onQueryChange(text) },
+        windowSizeClass = windowSizeClass,
+        onQueryChange = dictionaryViewModel::onQueryChange,
         onSearch = {
             dictionaryViewModel.search(dictionaryUiState.searchQuery)
-            navController.navigate(Screen.Dictionary.createRoute())
+            selectedReferenceTab = ReferenceTab.Dictionary
+            navigator.openReference()
         },
         onClearSearch = dictionaryViewModel::clearSearch,
-        currentRoute = currentRoute,
-        onNavigate = navigationFunc,
-        windowSizeClass = windowSizeClass,
+        selectedRoute = navigationState.topLevelRoute,
+        onSelectDestination = navigator::navigate,
         topBarActions = topBarActions,
         content = { modifier ->
-            ReaderAppNavHost(
-                navController = navController,
-                modifier = modifier,
+            ReaderAppNavDisplay(
+                navigationState = navigationState,
+                navigator = navigator,
+                recentWorkId = preferences.recentlyRead,
+                selectedReferenceTab = selectedReferenceTab,
+                onSelectReferenceTab = { selectedReferenceTab = it },
                 dictionaryViewModel = dictionaryViewModel,
-                setTopBarActions = { actions -> topBarActions = actions }
+                setTopBarActions = { actions -> topBarActions = actions },
+                modifier = modifier,
             )
-        }
+        },
     )
 }
 
@@ -132,21 +103,23 @@ fun ReaderAppContent(
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit,
     onClearSearch: () -> Unit,
-    currentRoute: String?,
-    onNavigate: (String) -> Unit,
+    selectedRoute: TopLevelRoute,
+    onSelectDestination: (TopLevelRoute) -> Unit,
     topBarActions: List<TopBarAction>,
-    content: @Composable (Modifier) -> Unit
+    content: @Composable (Modifier) -> Unit,
 ) {
+    val isCompact = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
     val navSuiteType = when (windowSizeClass.widthSizeClass) {
-        WindowWidthSizeClass.Expanded -> NavigationSuiteType.WideNavigationRailExpanded
-        else -> NavigationSuiteType.WideNavigationRailCollapsed
+        WindowWidthSizeClass.Compact -> NavigationSuiteType.NavigationBar
+        WindowWidthSizeClass.Medium -> NavigationSuiteType.WideNavigationRailCollapsed
+        else -> NavigationSuiteType.WideNavigationRailExpanded
     }
 
     val navigationScaffoldState = rememberNavigationSuiteScaffoldState()
     val coroutineScope = rememberCoroutineScope()
 
     val onHamburgerClick: () -> Unit = {
-        coroutineScope.launch{
+        coroutineScope.launch {
             if (navigationScaffoldState.currentValue == NavigationSuiteScaffoldValue.Visible) {
                 navigationScaffoldState.hide()
             } else {
@@ -164,36 +137,44 @@ fun ReaderAppContent(
                 onSearchTextChange = onQueryChange,
                 onSearch = onSearch,
                 onClearSearch = onClearSearch,
-                onMenuClick = onHamburgerClick,
-                actions = topBarActions
+                onMenuClick = if (isCompact) null else onHamburgerClick,
+                actions = topBarActions,
             )
         },
-    ) {
+    ) { innerPadding ->
         NavigationSuiteScaffold(
-            modifier = Modifier.padding(top=25.dp).testTag("NavRail"),
+            modifier = Modifier
+                .then(if (isCompact) Modifier else Modifier.padding(top = 25.dp))
+                .testTag("NavRail"),
             navigationSuiteItems = {
-                navigationItems.forEach { screen ->
+                TOP_LEVEL_DESTINATIONS.forEach { destination ->
                     item(
-                        icon = { Icon(painterResource(screen.iconRes), contentDescription = null) },
-                        label = { Text(stringResource(screen.label)) },
-                        selected = currentRoute == screen.route,
-                        onClick = { onNavigate(screen.route) }
+                        icon = { Icon(painterResource(destination.iconRes), contentDescription = null) },
+                        label = { Text(stringResource(destination.labelRes)) },
+                        selected = selectedRoute == destination.route,
+                        onClick = { onSelectDestination(destination.route) },
                     )
                 }
             },
             layoutType = navSuiteType,
-            state = navigationScaffoldState
+            state = navigationScaffoldState,
         ) {
-            Box(Modifier.padding(it).padding(start = 16.dp)) {
-                content(Modifier)
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .padding(
+                        top = innerPadding.calculateTopPadding(),
+                        start = if (isCompact) 0.dp else 16.dp,
+                        bottom = if (isCompact) 0.dp else innerPadding.calculateBottomPadding(),
+                    ),
+            ) {
+                content(Modifier.fillMaxSize())
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class,
-    ExperimentalMaterial3WindowSizeClassApi::class
-)
+@OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
 @DevicePreviews
 @Composable
 fun ReaderAppExpandedPreview() {
@@ -202,14 +183,14 @@ fun ReaderAppExpandedPreview() {
         onQueryChange = {},
         onSearch = {},
         onClearSearch = {},
-        currentRoute = Screen.Library.route,
-        onNavigate = {},
+        selectedRoute = LibraryRoute,
+        onSelectDestination = {},
         topBarActions = emptyList(),
         windowSizeClass = WindowSizeClass.calculateFromSize(DpSize(400.dp, 900.dp)),
         content = {
             Box(Modifier.fillMaxSize()) {
-                Text("NavHost Content")
+                Text("NavDisplay Content")
             }
-        }
+        },
     )
 }

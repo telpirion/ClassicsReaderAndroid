@@ -14,7 +14,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
-import androidx.navigation.NavController
 import com.ericmschmidt.classicsreader.MyApplication
 import com.ericmschmidt.classicsreader.data.Library
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
@@ -29,20 +28,18 @@ import kotlinx.parcelize.Parcelize
 
 @DevicePreviews
 @Composable
-fun NavigableListDetailPaneScaffoldFullPreview(
-)  {
-    // The preview doesn't have a NavController, so the button won't navigate.
-    ListDetailPane(navController = null)
+fun NavigableListDetailPaneScaffoldFullPreview() {
+    ListDetailPane()
 }
 
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ListDetailPane(
     modifier: Modifier = Modifier,
-    navController: NavController? = null,
-    screen: Screen = Screen.Library,
+    isTranslation: Boolean = false,
+    onOpenWork: (workId: String, isTranslation: Boolean) -> Unit = { _, _ -> },
     onDismiss: () -> Unit = {},
-    library: Library? = null
+    library: Library? = null,
 ) {
 
     // Fix for Preview: The application context is not available in previews.
@@ -63,7 +60,6 @@ fun ListDetailPane(
     val scaffoldNavigator = rememberListDetailPaneScaffoldNavigator<SelectedItem>()
     val scope = rememberCoroutineScope()
     val works = resolvedLibrary.getWorks()
-    val isTranslation = screen == Screen.Translation
 
     // Get display type from preferences
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
@@ -126,11 +122,7 @@ fun ListDetailPane(
                         item = selectedItem,
                         works = works,
                         onReadClick = { workId ->
-                            when (screen) {
-                                Screen.Translation -> navController?.navigate(Screen.Recent.createRoute(workId, true))
-                                else -> navController?.navigate(Screen.Recent.createRoute(workId, false))
-                            }
-
+                            onOpenWork(workId, isTranslation)
                         },
                         onDismiss = {
                             scope.launch {

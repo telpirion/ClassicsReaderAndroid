@@ -3,8 +3,6 @@
 package com.telpirion.compose.ui.screens
 
 import android.app.Application
-import android.content.Context
-import android.util.Log
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -41,57 +39,43 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavController
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
 import com.ericmschmidt.classicsreader.data.TOCEntry
-import com.telpirion.compose.MainActivity
 import com.telpirion.compose.R
 import com.telpirion.compose.ui.DevicePreviews
 import com.telpirion.compose.ui.components.PageControls
 import com.telpirion.compose.ui.components.ReadingSupportingPane
-import com.telpirion.compose.ui.components.Screen
 import com.telpirion.compose.ui.components.TopBarAction
 import com.telpirion.compose.viewmodels.DictionaryViewModel
 import com.telpirion.compose.viewmodels.ReadingUiState
 import com.telpirion.compose.viewmodels.ReadingViewModel
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import com.ericmschmidt.classicsreader.R as CoreResources
 
 
 const val READING_SCREEN_TAG = "ReadingScreen"
+
+enum class ReadingMode {
+    Work,
+    Vocab,
+    Dictionary,
+}
+
 enum class SupportingPaneContent {
     Translation,
     TableOfContents,
 }
 
-private fun updateRecentlyRead(
-    preferencesDataStore: PreferencesDataStore,
-    workId: String
-) {
-
-    CoroutineScope(Dispatchers.IO).launch {
-        preferencesDataStore.updateRecentlyRead(workId)
-    }
-}
-
-@OptIn(ExperimentalMaterial3AdaptiveApi::class)
-@Suppress("unused")
 @Composable
 fun ReadingScreen(
-    navController: NavController,
+    dictionaryViewModel: DictionaryViewModel,
+    modifier: Modifier = Modifier,
     workId: String? = "",
-    context: Context = LocalContext.current,
     isTranslation: Boolean = false,
-    dictionaryViewModel: DictionaryViewModel = viewModel(
-        viewModelStoreOwner = (context as MainActivity)
-    ),
-    screen: Screen = Screen.Recent,
-    setTopBarActions: (List<TopBarAction>) -> Unit = {}
+    mode: ReadingMode = ReadingMode.Work,
+    setTopBarActions: (List<TopBarAction>) -> Unit = {},
 ) {
-
     val context = LocalContext.current
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
 
@@ -104,12 +88,16 @@ fun ReadingScreen(
     val poemLines = preferences.poemLines
     val showPageControls = preferences.showPageControls
 
-    var currentWorkId: String? = workId
-    if (screen == Screen.Recent) {
-        if (currentWorkId.isNullOrEmpty()) {
-            currentWorkId = recentlyRead
+    val currentWorkId: String? = if (mode == ReadingMode.Work && workId.isNullOrEmpty()) {
+        recentlyRead
+    } else {
+        workId
+    }
+
+    LaunchedEffect(mode, currentWorkId) {
+        if (mode == ReadingMode.Work && !currentWorkId.isNullOrEmpty()) {
+            preferencesDataStore.updateRecentlyRead(currentWorkId)
         }
-        updateRecentlyRead(preferencesDataStore, currentWorkId)
     }
 
     val textSizeSp = textSize.toFloat()
@@ -120,30 +108,24 @@ fun ReadingScreen(
         lineSpacing = 50.0f
     }
 
-    var uiState: ReadingUiState
-    var onPageTurn: (Boolean) -> Unit
-    var onPrev: () -> Unit
-    var onNext: () -> Unit
-    var onGoToChapter: (TOCEntry) -> Unit
+    val uiState: ReadingUiState
+    val onPageTurn: (Boolean) -> Unit
+    val onPrev: () -> Unit
+    val onNext: () -> Unit
+    val onGoToChapter: (TOCEntry) -> Unit
 
-    Log.i("ReadingScreen", "screen: $screen")
-    if (screen == Screen.Vocab || screen == Screen.Dictionary){
-        val dictionaryUiState = dictionaryViewModel.readingUiState.collectAsStateWithLifecycle()
-        uiState = dictionaryUiState.value
-        onPageTurn = {
-            dictionaryViewModel.clearSearch()
-        }
-        onPrev = {
-            dictionaryViewModel.clearSearch()
-        }
-        onNext = {
-            dictionaryViewModel.clearSearch()
-        }
-        onGoToChapter = { }
+    if (mode == ReadingMode.Vocab || mode == ReadingMode.Dictionary) {
+        val dictionaryUiState by dictionaryViewModel.readingUiState.collectAsStateWithLifecycle()
+        uiState = dictionaryUiState
+        onPageTurn = { dictionaryViewModel.clearSearch() }
+        onPrev = { dictionaryViewModel.clearSearch() }
+        onNext = { dictionaryViewModel.clearSearch() }
+        onGoToChapter = {}
     } else {
-        if (currentWorkId?.isEmpty() ?: true) {
+        if (currentWorkId.isNullOrEmpty()) {
+            LaunchedEffect(Unit) { setTopBarActions(emptyList()) }
             Column(
-                modifier = Modifier
+                modifier = modifier
                     .fillMaxSize()
                     .padding(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -155,6 +137,7 @@ fun ReadingScreen(
         }
 
         val readingViewModel: ReadingViewModel = viewModel(
+            key = "${currentWorkId}_$isTranslation",
             factory = ReadingViewModel.Factory(
                 application = context.applicationContext as Application,
                 workId = currentWorkId,
@@ -184,12 +167,13 @@ fun ReadingScreen(
     }
 
     ReadingScreenContent(
+        modifier = modifier,
         isTranslation = isTranslation,
         uiState = uiState,
         textSizeSp = textSizeSp,
         lineSpacing = lineSpacing,
         showPageControls = showPageControls,
-        screen = screen,
+        mode = mode,
         currentWorkId = currentWorkId,
         onPageTurn = onPageTurn,
         onPrev = onPrev,
@@ -202,18 +186,19 @@ fun ReadingScreen(
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun ReadingScreenContent(
-    isTranslation: Boolean = false,
     uiState: ReadingUiState,
     textSizeSp: Float,
     lineSpacing: Float,
     showPageControls: Boolean,
-    screen: Screen,
+    mode: ReadingMode,
     currentWorkId: String?,
     onPageTurn: (Boolean) -> Unit,
     onPrev: () -> Unit,
     onNext: () -> Unit,
     onGoToChapter: (TOCEntry) -> Unit,
-    setTopBarActions: (List<TopBarAction>) -> Unit
+    setTopBarActions: (List<TopBarAction>) -> Unit,
+    modifier: Modifier = Modifier,
+    isTranslation: Boolean = false,
 ) {
     val scaffoldNavigator = rememberSupportingPaneScaffoldNavigator()
     val scope = rememberCoroutineScope()
@@ -240,18 +225,19 @@ fun ReadingScreenContent(
     }
     val tocLabel = stringResource(R.string.screen_toc)
 
-    LaunchedEffect(screen) {
-        if (screen == Screen.Recent) {
-             setTopBarActions(listOf(
-                 TopBarAction(switchViewLabel) { onSwitchView() },
-                 TopBarAction(tocLabel) { onShowToc() }
-             ))
+    LaunchedEffect(mode, isTranslation) {
+        if (mode == ReadingMode.Work) {
+            setTopBarActions(listOf(
+                TopBarAction(switchViewLabel) { onSwitchView() },
+                TopBarAction(tocLabel) { onShowToc() }
+            ))
         } else {
             setTopBarActions(emptyList())
         }
     }
 
     NavigableSupportingPaneScaffold(
+        modifier = modifier,
         navigator = scaffoldNavigator,
         mainPane = {
             Column(
@@ -281,9 +267,7 @@ fun ReadingScreenContent(
                         .padding(top = 16.dp)
                 )
 
-                if ((showPageControls)
-                    && (screen != Screen.Vocab)
-                    && (screen != Screen.Dictionary)) {
+                if (showPageControls && mode == ReadingMode.Work) {
                     PageControls(
                         onPrev = onPrev,
                         onNext = onNext,
@@ -293,17 +277,15 @@ fun ReadingScreenContent(
             }
         },
         supportingPane = {
-            val supportingPaneValue = scaffoldNavigator.scaffoldValue[SupportingPaneScaffoldRole.Supporting]
-            val mainPaneValue = scaffoldNavigator.scaffoldValue[SupportingPaneScaffoldRole.Main]
-            Log.d(READING_SCREEN_TAG, supportingPaneValue.toString())
-            Log.d(READING_SCREEN_TAG, mainPaneValue.toString())
-
             scaffoldNavigator.currentDestination?.contentKey?.let { paneType ->
                 AnimatedPane {
                     if (scaffoldNavigator.scaffoldValue[SupportingPaneScaffoldRole.Supporting] != PaneAdaptedValue.Hidden) {
                         ReadingSupportingPane(
                             supportingPaneContent = paneType as SupportingPaneContent,
                             currentWorkId = currentWorkId ?: "",
+                            toc = uiState.toc?.toList().orEmpty(),
+                            translationContent = uiState.translationContent,
+                            translationInfo = uiState.info,
                             onClose = {
                                 scope.launch {
                                     scaffoldNavigator.navigateBack()
@@ -386,7 +368,7 @@ fun ReadingScreenPreview() {
             textSizeSp = 18f,
             lineSpacing = 30f,
             showPageControls = true,
-            screen = Screen.Recent,
+            mode = ReadingMode.Work,
             currentWorkId = "sample",
             onPageTurn = {},
             onPrev = {},
