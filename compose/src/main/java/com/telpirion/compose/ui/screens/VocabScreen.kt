@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -39,6 +40,9 @@ import com.ericmschmidt.classicsreader.dictionary.DictionaryUiState
 import com.telpirion.compose.R
 import com.telpirion.compose.ui.components.TopBarAction
 import com.telpirion.compose.ui.components.formatDictionaryHtml
+
+const val VOCAB_HEADWORD_TAG = "VocabHeadword"
+const val VOCAB_CONTENT_TAG = "VocabContent"
 
 @Composable
 fun VocabScreen(
@@ -114,6 +118,7 @@ fun VocabScreen(
                     text = entry.headword,
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.testTag(VOCAB_HEADWORD_TAG),
                 )
                 Text(
                     text = if (uiState.vocabFromHistory) {
@@ -137,7 +142,9 @@ fun VocabScreen(
                         text = formatted,
                         fontSize = textSizeSp.sp,
                         lineHeight = (textSizeSp * 1.45f).sp,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag(VOCAB_CONTENT_TAG),
                     )
                 }
                 HorizontalDivider()

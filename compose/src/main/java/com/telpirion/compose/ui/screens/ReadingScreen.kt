@@ -54,6 +54,7 @@ import com.ericmschmidt.classicsreader.R as CoreResources
 
 
 const val READING_SCREEN_TAG = "ReadingScreen"
+const val READING_TEXT_TAG = "ReadingText"
 
 enum class SupportingPaneContent {
     Translation,
@@ -288,6 +289,7 @@ private fun ReadingContent(
                     lineHeight = lineHeight.sp,
                     modifier = Modifier
                         .fillMaxSize()
+                        .testTag(READING_TEXT_TAG)
                         .verticalScroll(rememberScrollState())
                         .pointerInput(Unit) {
                             detectTapGestures(

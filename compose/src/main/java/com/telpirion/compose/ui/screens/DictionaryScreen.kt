@@ -80,6 +80,7 @@ import kotlinx.coroutines.launch
 import com.ericmschmidt.classicsreader.R as CoreResources
 
 const val DICTIONARY_BROWSE_LIST_TAG = "DictionaryBrowseList"
+const val DICTIONARY_HEADWORD_TAG = "DictionaryHeadword"
 const val DICTIONARY_ENTRY_CONTENT_TAG = "DictionaryEntryContent"
 const val DICTIONARY_TOC_BUTTON_TAG = "DictionaryTocButton"
 const val DICTIONARY_TOC_LIST_TAG = "DictionaryTocList"
@@ -519,7 +520,9 @@ private fun DictionaryDetailPane(
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag(DICTIONARY_HEADWORD_TAG),
             )
             if (totalCount > 0) {
                 Text(
