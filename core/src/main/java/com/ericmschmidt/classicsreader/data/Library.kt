@@ -19,6 +19,8 @@ open class Library {
 
     open fun getDictionaryEntryResource(): Int = 0
 
+    open fun getDictionaryAssetName(): String? = null
+
     private val cachedCollection: ArrayList<WorkInfo>? by lazy { getCollection() }
 
     /**

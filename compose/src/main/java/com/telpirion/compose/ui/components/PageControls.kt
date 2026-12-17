@@ -17,20 +17,22 @@ import com.ericmschmidt.classicsreader.R as CoreResources
 fun PageControls(
     onPrev: () -> Unit,
     onNext: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    prevEnabled: Boolean = true,
+    nextEnabled: Boolean = true,
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.Center
     ) {
-        IconButton(onClick = onPrev, modifier = Modifier.weight(1f)) {
+        IconButton(onClick = onPrev, enabled = prevEnabled, modifier = Modifier.weight(1f)) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowBack,
                 contentDescription = stringResource(CoreResources.string.reading_btn_prev)
 
             )
         }
-        IconButton(onClick = onNext, modifier = Modifier.weight(1f)) {
+        IconButton(onClick = onNext, enabled = nextEnabled, modifier = Modifier.weight(1f)) {
             Icon(
                 Icons.AutoMirrored.Filled.ArrowForward,
                 contentDescription = stringResource(CoreResources.string.reading_btn_next)

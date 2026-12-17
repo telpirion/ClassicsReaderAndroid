@@ -217,6 +217,8 @@ class GreekReaderLibrary: Library() {
         return R.raw.dictionary_entries
     }
 
+    override fun getDictionaryAssetName(): String = "ml.db.gz"
+
     override fun getGrammar(): WorkInfo = WorkInfo(
         id = "grammar",
         title = "A Greek Grammar for Colleges",

@@ -38,6 +38,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.PopupProperties
+import com.ericmschmidt.classicsreader.data.DictionaryIndexItem
 import com.telpirion.compose.R
 
 data class TopBarAction(val text: String, val onClick: () -> Unit)
@@ -51,57 +53,92 @@ fun ReaderTopAppBar(
     onClearSearch: () -> Unit,
     modifier: Modifier = Modifier,
     onMenuClick: (() -> Unit)? = null,
-    actions: List<TopBarAction> = emptyList()
+    actions: List<TopBarAction> = emptyList(),
+    suggestions: List<DictionaryIndexItem> = emptyList(),
+    inputPreview: String? = null,
+    onSuggestionClick: (DictionaryIndexItem) -> Unit = {},
+    onDismissSuggestions: () -> Unit = {},
 ) {
     val keyboardController = LocalSoftwareKeyboardController.current
 
     // A single TopAppBar that always shows the search bar.
     TopAppBar(
         title = {
-            Column (
+            Column(
                 modifier = Modifier.fillMaxWidth()
             ) {
-                TextField(
-                    value = searchText,
-                    onValueChange = onSearchTextChange,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = {
-                        onSearch()
-                        keyboardController?.hide() // Hide keyboard on search
-                    }),
-                    placeholder = { Text(stringResource(R.string.search_label)) },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Default.Search,
-                            contentDescription = null
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchText.isNotEmpty()) {
-                            IconButton(onClick = onClearSearch) {
-                                Icon(
-                                    imageVector = Icons.Default.Close,
-                                    contentDescription = stringResource(R.string.cd_clear_search)
-                                )
+                Box(modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                    TextField(
+                        value = searchText,
+                        onValueChange = onSearchTextChange,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                        keyboardActions = KeyboardActions(onSearch = {
+                            onSearch()
+                            keyboardController?.hide() // Hide keyboard on search
+                        }),
+                        placeholder = { Text(stringResource(R.string.search_label)) },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Default.Search,
+                                contentDescription = null
+                            )
+                        },
+                        trailingIcon = {
+                            if (searchText.isNotEmpty()) {
+                                IconButton(onClick = onClearSearch) {
+                                    Icon(
+                                        imageVector = Icons.Default.Close,
+                                        contentDescription = stringResource(R.string.cd_clear_search)
+                                    )
+                                }
                             }
-                        }
-                    },
-                    modifier = Modifier.width(IntrinsicSize.Max)
-                        .align(Alignment.CenterHorizontally)
-                        .testTag("SearchField"),
-                    singleLine = true,
-                    shape = RoundedCornerShape(32.dp), // Makes the TextField pill-shaped
-                    colors = TextFieldDefaults.colors(
-                        // Set a distinct background color for the TextField
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        // Hide the indicator line for a cleaner look
-                        focusedIndicatorColor = Color.Transparent,
-                        unfocusedIndicatorColor = Color.Transparent,
-                        disabledIndicatorColor = Color.Transparent,
+                        },
+                        modifier = Modifier.width(IntrinsicSize.Max)
+                            .testTag("SearchField"),
+                        singleLine = true,
+                        shape = RoundedCornerShape(32.dp), // Makes the TextField pill-shaped
+                        colors = TextFieldDefaults.colors(
+                            // Set a distinct background color for the TextField
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            // Hide the indicator line for a cleaner look
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            disabledIndicatorColor = Color.Transparent,
+                        )
                     )
-                )
+                    DropdownMenu(
+                        expanded = suggestions.isNotEmpty() || (!inputPreview.isNullOrBlank() && searchText.isNotBlank()),
+                        onDismissRequest = onDismissSuggestions,
+                        properties = PopupProperties(focusable = false),
+                    ) {
+                        if (!inputPreview.isNullOrBlank()) {
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = inputPreview,
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                },
+                                onClick = {
+                                    onSearch()
+                                    keyboardController?.hide()
+                                },
+                            )
+                        }
+                        suggestions.forEach { item ->
+                            DropdownMenuItem(
+                                text = { Text(item.headword) },
+                                onClick = {
+                                    onSuggestionClick(item)
+                                    keyboardController?.hide()
+                                },
+                            )
+                        }
+                    }
+                }
             }
         },
         navigationIcon = {

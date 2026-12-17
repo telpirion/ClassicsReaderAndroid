@@ -6,14 +6,13 @@ import androidx.compose.ui.Modifier
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
 import com.ericmschmidt.classicsreader.info.HelpInfoScreen
 import com.telpirion.compose.ui.components.TopBarAction
 import com.telpirion.compose.ui.screens.LibraryScreen
-import com.telpirion.compose.ui.screens.ReadingMode
 import com.telpirion.compose.ui.screens.ReadingScreen
 import com.telpirion.compose.ui.screens.ReferenceScreen
 import com.telpirion.compose.ui.screens.SettingsScreen
-import com.telpirion.compose.viewmodels.DictionaryViewModel
 
 @Composable
 fun ReaderAppNavDisplay(
@@ -38,8 +37,6 @@ fun ReaderAppNavDisplay(
             ReadingScreen(
                 workId = recentWorkId,
                 isTranslation = false,
-                mode = ReadingMode.Work,
-                dictionaryViewModel = dictionaryViewModel,
                 setTopBarActions = setTopBarActions,
             )
         }
@@ -48,8 +45,6 @@ fun ReaderAppNavDisplay(
             ReadingScreen(
                 workId = route.workId,
                 isTranslation = route.isTranslation,
-                mode = ReadingMode.Work,
-                dictionaryViewModel = dictionaryViewModel,
                 setTopBarActions = setTopBarActions,
             )
         }

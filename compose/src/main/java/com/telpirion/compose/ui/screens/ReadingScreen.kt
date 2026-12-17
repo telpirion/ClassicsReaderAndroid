@@ -47,7 +47,6 @@ import com.telpirion.compose.ui.DevicePreviews
 import com.telpirion.compose.ui.components.PageControls
 import com.telpirion.compose.ui.components.ReadingSupportingPane
 import com.telpirion.compose.ui.components.TopBarAction
-import com.telpirion.compose.viewmodels.DictionaryViewModel
 import com.telpirion.compose.viewmodels.ReadingUiState
 import com.telpirion.compose.viewmodels.ReadingViewModel
 import kotlinx.coroutines.launch
@@ -56,12 +55,6 @@ import com.ericmschmidt.classicsreader.R as CoreResources
 
 const val READING_SCREEN_TAG = "ReadingScreen"
 
-enum class ReadingMode {
-    Work,
-    Vocab,
-    Dictionary,
-}
-
 enum class SupportingPaneContent {
     Translation,
     TableOfContents,
@@ -69,11 +62,9 @@ enum class SupportingPaneContent {
 
 @Composable
 fun ReadingScreen(
-    dictionaryViewModel: DictionaryViewModel,
     modifier: Modifier = Modifier,
     workId: String? = "",
     isTranslation: Boolean = false,
-    mode: ReadingMode = ReadingMode.Work,
     setTopBarActions: (List<TopBarAction>) -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -88,14 +79,14 @@ fun ReadingScreen(
     val poemLines = preferences.poemLines
     val showPageControls = preferences.showPageControls
 
-    val currentWorkId: String? = if (mode == ReadingMode.Work && workId.isNullOrEmpty()) {
+    val currentWorkId: String? = if (workId.isNullOrEmpty()) {
         recentlyRead
     } else {
         workId
     }
 
-    LaunchedEffect(mode, currentWorkId) {
-        if (mode == ReadingMode.Work && !currentWorkId.isNullOrEmpty()) {
+    LaunchedEffect(currentWorkId) {
+        if (!currentWorkId.isNullOrEmpty()) {
             preferencesDataStore.updateRecentlyRead(currentWorkId)
         }
     }
@@ -108,77 +99,44 @@ fun ReadingScreen(
         lineSpacing = 50.0f
     }
 
-    val uiState: ReadingUiState
-    val onPageTurn: (Boolean) -> Unit
-    val onPrev: () -> Unit
-    val onNext: () -> Unit
-    val onGoToChapter: (TOCEntry) -> Unit
-
-    if (mode == ReadingMode.Vocab || mode == ReadingMode.Dictionary) {
-        val dictionaryUiState by dictionaryViewModel.readingUiState.collectAsStateWithLifecycle()
-        uiState = dictionaryUiState
-        onPageTurn = { dictionaryViewModel.clearSearch() }
-        onPrev = { dictionaryViewModel.clearSearch() }
-        onNext = { dictionaryViewModel.clearSearch() }
-        onGoToChapter = {}
-    } else {
-        if (currentWorkId.isNullOrEmpty()) {
-            LaunchedEffect(Unit) { setTopBarActions(emptyList()) }
-            Column(
-                modifier = modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Text(stringResource(CoreResources.string.reading_no_book_open))
-            }
-            return
+    if (currentWorkId.isNullOrEmpty()) {
+        LaunchedEffect(Unit) { setTopBarActions(emptyList()) }
+        Column(
+            modifier = modifier
+                .fillMaxSize()
+                .padding(16.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(stringResource(CoreResources.string.reading_no_book_open))
         }
-
-        val readingViewModel: ReadingViewModel = viewModel(
-            key = "${currentWorkId}_$isTranslation",
-            factory = ReadingViewModel.Factory(
-                application = context.applicationContext as Application,
-                workId = currentWorkId,
-                isTranslation = isTranslation,
-                poemLines = poemLines,
-                preferencesDataStore = preferencesDataStore
-            )
-        )
-        val readingUiState by readingViewModel.uiState.collectAsStateWithLifecycle()
-        uiState = readingUiState
-
-        onPageTurn = {
-                isNext -> readingViewModel.goToPage(isNext)
-        }
-
-        onPrev = {
-            readingViewModel.goToPage(false)
-        }
-
-        onNext = {
-            readingViewModel.goToPage(true)
-        }
-
-        onGoToChapter = { entry ->
-            readingViewModel.goToChapter(entry)
-        }
+        return
     }
+
+    val readingViewModel: ReadingViewModel = viewModel(
+        key = "${currentWorkId}_$isTranslation",
+        factory = ReadingViewModel.Factory(
+            application = context.applicationContext as Application,
+            workId = currentWorkId,
+            isTranslation = isTranslation,
+            poemLines = poemLines,
+            preferencesDataStore = preferencesDataStore
+        )
+    )
+    val readingUiState by readingViewModel.uiState.collectAsStateWithLifecycle()
 
     ReadingScreenContent(
         modifier = modifier,
         isTranslation = isTranslation,
-        uiState = uiState,
+        uiState = readingUiState,
         textSizeSp = textSizeSp,
         lineSpacing = lineSpacing,
         showPageControls = showPageControls,
-        mode = mode,
         currentWorkId = currentWorkId,
-        onPageTurn = onPageTurn,
-        onPrev = onPrev,
-        onNext = onNext,
-        onGoToChapter = onGoToChapter,
+        onPageTurn = { isNext -> readingViewModel.goToPage(isNext) },
+        onPrev = { readingViewModel.goToPage(false) },
+        onNext = { readingViewModel.goToPage(true) },
+        onGoToChapter = { entry -> readingViewModel.goToChapter(entry) },
         setTopBarActions = setTopBarActions
     )
 }
@@ -190,7 +148,6 @@ fun ReadingScreenContent(
     textSizeSp: Float,
     lineSpacing: Float,
     showPageControls: Boolean,
-    mode: ReadingMode,
     currentWorkId: String?,
     onPageTurn: (Boolean) -> Unit,
     onPrev: () -> Unit,
@@ -225,15 +182,11 @@ fun ReadingScreenContent(
     }
     val tocLabel = stringResource(R.string.screen_toc)
 
-    LaunchedEffect(mode, isTranslation) {
-        if (mode == ReadingMode.Work) {
-            setTopBarActions(listOf(
-                TopBarAction(switchViewLabel) { onSwitchView() },
-                TopBarAction(tocLabel) { onShowToc() }
-            ))
-        } else {
-            setTopBarActions(emptyList())
-        }
+    LaunchedEffect(isTranslation) {
+        setTopBarActions(listOf(
+            TopBarAction(switchViewLabel) { onSwitchView() },
+            TopBarAction(tocLabel) { onShowToc() }
+        ))
     }
 
     NavigableSupportingPaneScaffold(
@@ -267,7 +220,7 @@ fun ReadingScreenContent(
                         .padding(top = 16.dp)
                 )
 
-                if (showPageControls && mode == ReadingMode.Work) {
+                if (showPageControls) {
                     PageControls(
                         onPrev = onPrev,
                         onNext = onNext,
@@ -368,7 +321,6 @@ fun ReadingScreenPreview() {
             textSizeSp = 18f,
             lineSpacing = 30f,
             showPageControls = true,
-            mode = ReadingMode.Work,
             currentWorkId = "sample",
             onPageTurn = {},
             onPrev = {},

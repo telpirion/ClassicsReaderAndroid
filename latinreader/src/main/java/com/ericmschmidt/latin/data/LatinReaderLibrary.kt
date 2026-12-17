@@ -355,6 +355,8 @@ class LatinReaderLibrary : Library() {
      */
     override fun getDictionaryEntryResource(): Int = R.raw.dictionary_entries
 
+    override fun getDictionaryAssetName(): String = "lewis.db.gz"
+
     override fun getGrammar(): WorkInfo = WorkInfo(
         id = "grammar",
         title = "ALLEN AND GREENOUGH'S NEW LATIN GRAMMAR FOR SCHOOLS AND COLLEGES FOUNDED ON COMPARATIVE GRAMMAR",

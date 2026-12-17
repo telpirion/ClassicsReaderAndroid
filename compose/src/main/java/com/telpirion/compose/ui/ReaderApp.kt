@@ -32,8 +32,11 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.ericmschmidt.classicsreader.data.DictionaryIndexItem
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
+import com.ericmschmidt.classicsreader.dictionary.DictionaryUiState
+import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
 import com.telpirion.compose.navigation.LibraryRoute
 import com.telpirion.compose.navigation.Navigator
 import com.telpirion.compose.navigation.ReaderAppNavDisplay
@@ -43,8 +46,6 @@ import com.telpirion.compose.navigation.TopLevelRoute
 import com.telpirion.compose.navigation.rememberNavigationState
 import com.telpirion.compose.ui.components.ReaderTopAppBar
 import com.telpirion.compose.ui.components.TopBarAction
-import com.telpirion.compose.viewmodels.DictionaryUiState
-import com.telpirion.compose.viewmodels.DictionaryViewModel
 import kotlinx.coroutines.launch
 
 @Composable
@@ -76,6 +77,12 @@ fun ReaderApp(
             selectedReferenceTab = ReferenceTab.Dictionary
             navigator.openReference()
         },
+        onSuggestionClick = { item ->
+            dictionaryViewModel.selectSuggestion(item)
+            selectedReferenceTab = ReferenceTab.Dictionary
+            navigator.openReference()
+        },
+        onDismissSuggestions = dictionaryViewModel::dismissSuggestions,
         onClearSearch = dictionaryViewModel::clearSearch,
         selectedRoute = navigationState.topLevelRoute,
         onSelectDestination = navigator::navigate,
@@ -107,6 +114,8 @@ fun ReaderAppContent(
     onSelectDestination: (TopLevelRoute) -> Unit,
     topBarActions: List<TopBarAction>,
     content: @Composable (Modifier) -> Unit,
+    onSuggestionClick: (DictionaryIndexItem) -> Unit = {},
+    onDismissSuggestions: () -> Unit = {},
 ) {
     val isCompact = windowSizeClass.widthSizeClass == WindowWidthSizeClass.Compact
     val navSuiteType = when (windowSizeClass.widthSizeClass) {
@@ -139,6 +148,10 @@ fun ReaderAppContent(
                 onClearSearch = onClearSearch,
                 onMenuClick = if (isCompact) null else onHamburgerClick,
                 actions = topBarActions,
+                suggestions = dictionaryUiState.suggestions,
+                inputPreview = dictionaryUiState.betaCodePreview,
+                onSuggestionClick = onSuggestionClick,
+                onDismissSuggestions = onDismissSuggestions,
             )
         },
     ) { innerPadding ->
