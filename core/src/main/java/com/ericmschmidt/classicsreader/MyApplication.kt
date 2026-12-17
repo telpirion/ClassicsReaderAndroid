@@ -16,12 +16,26 @@ open class MyApplication(
     converterFactory: (() -> ITextConverter)? = null,
 ) : Application() {
 
-    data class ApplicationInstance(
+    /**
+     * Lazy accessor snapshot so callers reading only [context] (for example `getResourceStream()`
+     * inside `TextConverter`'s constructor) never re-enter [library] or [converter] initialization.
+     */
+    class ApplicationInstance internal constructor(
         val context: Context,
-        val library: Library,
+        private val libraryProvider: () -> Library,
         val isNonRomanChar: Boolean,
-        val textConverter: ITextConverter?,
-    )
+        private val converterProvider: () -> ITextConverter?,
+    ) {
+        constructor(
+            context: Context,
+            library: Library,
+            isNonRomanChar: Boolean,
+            textConverter: ITextConverter?,
+        ) : this(context, { library }, isNonRomanChar, { textConverter })
+
+        val library: Library get() = libraryProvider()
+        val textConverter: ITextConverter? get() = converterProvider()
+    }
 
     val library: Library by lazy(libraryFactory)
     val isNonRomanChar: Boolean = converterFactory != null
@@ -37,9 +51,9 @@ open class MyApplication(
 
         fun applicationInstance(): ApplicationInstance = ApplicationInstance(
             context = instance,
-            library = instance.library,
+            libraryProvider = { instance.library },
             isNonRomanChar = instance.isNonRomanChar,
-            textConverter = instance.converter,
+            converterProvider = { instance.converter },
         )
     }
 }
