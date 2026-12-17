@@ -3,18 +3,10 @@
 package com.telpirion.compose.ui.components
 
 import android.content.Context
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Help
-import androidx.compose.material.icons.filled.Book
-import androidx.compose.material.icons.filled.Bookmark
-import androidx.compose.material.icons.filled.Description
-import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.School
-import androidx.compose.material.icons.filled.Settings
+import androidx.annotation.DrawableRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
@@ -23,9 +15,10 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ericmschmidt.classicsreader.info.HelpScreen
+import com.ericmschmidt.classicsreader.info.InfoScreen
 import com.telpirion.compose.MainActivity
 import com.telpirion.compose.ui.screens.LibraryScreen
-import com.telpirion.compose.ui.screens.MarkdownScreen
 import com.telpirion.compose.ui.screens.ReadingScreen
 import com.telpirion.compose.ui.screens.SettingsScreen
 import com.telpirion.compose.viewmodels.DictionaryViewModel
@@ -34,32 +27,32 @@ import com.ericmschmidt.classicsreader.R as CoreResources
 /**
  * Defines the primary navigation destinations in the app.
  */
-open class Screen(val route: String, val label: Int, val icon: ImageVector) {
+open class Screen(val route: String, val label: Int, @DrawableRes val iconRes: Int) {
     object Library : Screen(
         "library/",
         CoreResources.string.nav_drawer_library,
-        Icons.Default.Book
+        CoreResources.drawable.ic_book_black_24dp
     ) {
         fun createRoute() = "library/"
     }
     object Recent : Screen(
         "recent/{workId}/{isTranslation}",
         CoreResources.string.nav_drawer_recent,
-        Icons.Default.Bookmark
+        CoreResources.drawable.ic_bookmark_black_24dp
     ) {
         fun createRoute(workId: String?, isTranslation: Boolean?) = "recent/$workId/$isTranslation"
     }
     object Translation : Screen(
         "translation/",
         CoreResources.string.nav_drawer_translations,
-        Icons.Default.Description
+        CoreResources.drawable.ic_description_black_24dp
     ) {
         fun createRoute() = "translation/"
     }
     object Vocab : Screen(
         "vocab/",
         CoreResources.string.nav_drawer_vocab,
-        Icons.Default.School
+        CoreResources.drawable.ic_school_black_24dp
     ) {
         fun createRoute() = "vocab/"
     }
@@ -67,7 +60,7 @@ open class Screen(val route: String, val label: Int, val icon: ImageVector) {
     object Dictionary : Screen(
         "dictionary/",
         CoreResources.string.nav_drawer_dictionary,
-        Icons.Default.Description
+        CoreResources.drawable.ic_description_black_24dp
     ) {
         fun createRoute() = "dictionary/"
     }
@@ -75,21 +68,21 @@ open class Screen(val route: String, val label: Int, val icon: ImageVector) {
     object Settings : Screen(
         "settings/",
         CoreResources.string.action_settings,
-        Icons.Default.Settings
+        CoreResources.drawable.ic_settings_black_24dp
     ) {
         fun createRoute() = "settings/"
     }
     object Help : Screen(
         "help/",
         CoreResources.string.nav_drawer_help,
-        Icons.AutoMirrored.Filled.Help
+        CoreResources.drawable.ic_baseline_help_24
     ) {
         fun createRoute() = "help/"
     }
     object Info : Screen(
         "info/",
         CoreResources.string.nav_drawer_info,
-        Icons.Default.Info
+        CoreResources.drawable.ic_baseline_info_24
     ) {
         fun createRoute() = "info/"
     }
@@ -185,14 +178,14 @@ fun ReaderAppNavHost(
             Screen.Help.route
         ) { backStackEntry ->
             LaunchedEffect(Unit) { setTopBarActions(emptyList()) }
-            MarkdownScreen(screen = Screen.Help)
+            HelpScreen()
         }
 
         composable (
             Screen.Info.route
         ) { backStackEntry ->
             LaunchedEffect(Unit) { setTopBarActions(emptyList()) }
-            MarkdownScreen(screen = Screen.Info)
+            InfoScreen()
         }
 
         composable(

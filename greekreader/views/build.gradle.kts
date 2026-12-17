@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = "com.ericmschmidt.classicsreader.greek.views"
-    compileSdk = 36
+    compileSdk = 37
 
     buildFeatures {
         dataBinding = true
@@ -26,11 +26,11 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+
     kotlin {
-        jvmToolchain {
-            languageVersion.set(JavaLanguageVersion.of("24"))
-        }
+        jvmToolchain(24)
     }
+
     testOptions {
         suites {
             register("adaptiveTest") {
@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.material)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

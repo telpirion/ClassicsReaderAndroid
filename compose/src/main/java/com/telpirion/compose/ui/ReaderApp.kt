@@ -4,7 +4,6 @@ package com.telpirion.compose.ui
 
 
 import android.annotation.SuppressLint
-import android.content.Context
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -28,12 +27,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
-import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -61,9 +58,6 @@ private val navigationItems = listOf(
     Screen.Info,
     Screen.Settings,
 )
-
-// Global declaration for user settings preferences
-val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
 @SuppressLint("FlowOperatorInvokedInComposition")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -180,7 +174,7 @@ fun ReaderAppContent(
             navigationSuiteItems = {
                 navigationItems.forEach { screen ->
                     item(
-                        icon = { Icon(screen.icon, contentDescription = null) },
+                        icon = { Icon(painterResource(screen.iconRes), contentDescription = null) },
                         label = { Text(stringResource(screen.label)) },
                         selected = currentRoute == screen.route,
                         onClick = { onNavigate(screen.route) }

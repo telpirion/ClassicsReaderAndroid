@@ -10,6 +10,9 @@ plugins {
 }
 rootProject.name = "ClassicsReaderAndroid"
 include ':core'
+include ':dictionary'
+include ':reader'
+include ':info'
 include ':views'
 include ':compose'
 include ':latinreader'

@@ -13,11 +13,6 @@ plugins {
     alias(libs.plugins.androidx.navigation.safeargs) apply false
 }
 
-extra["kotlin_version"] = "2.1.21"
-extra["lifecycle_version"] = "2.10.0"
-extra["nav_version"] = "2.9.6"
-extra["compose_version"] = "1.12.1"
-
 allprojects {
     repositories {
         google()

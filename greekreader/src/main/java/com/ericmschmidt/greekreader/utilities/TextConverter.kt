@@ -1,9 +1,6 @@
 package com.ericmschmidt.greekreader.utilities
 
-import android.text.Editable
-import android.text.TextWatcher
 import android.util.JsonReader
-import android.widget.EditText
 import com.ericmschmidt.classicsreader.logError
 import com.ericmschmidt.classicsreader.utilities.ITextConverter
 import com.ericmschmidt.classicsreader.utilities.getResourceStream
@@ -95,26 +92,6 @@ class TextConverter: ITextConverter {
         return convertedString
     }
 
-    override fun getTextWatcher(editText: EditText?): TextWatcher {
-        return object : TextWatcher {
-            private var isCanceled = false
-
-            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
-            }
-
-            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                if (!isCanceled) {
-                    isCanceled = true
-                    convertText(editText)
-                }
-            }
-
-            override fun afterTextChanged(s: Editable?) {
-                isCanceled = false
-            }
-        }
-    }
-
     // Converts the JSON resource into a HashMap.
     @Throws(IOException::class)
     private fun initCharacterHash() {
@@ -133,18 +110,6 @@ class TextConverter: ITextConverter {
 
         // Add final sigma character to reverseCharacterHash
         this._reverseCharacterHash!!.put("ς", "s")
-    }
-
-    // Converts the characters typed into the EditText box to another orthography.
-    private fun convertText(editText: EditText?) {
-        val searchString = editText?.getText().toString()
-
-        var formattedString: String? = convertTargetToSourceCharacters(searchString)
-        formattedString = convertSourceToTargetCharacters(formattedString)
-
-        formattedString = formattedString.replace("\n", "").replace(" ", "")
-        editText?.setText(formattedString)
-        editText?.setSelection(formattedString.length)
     }
 
     // Converts a single word of Latin characters into

@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.ericmschmidt.classicsreader.views"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 24
@@ -20,23 +20,31 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+
     kotlin {
-        jvmToolchain {
-            languageVersion.set(JavaLanguageVersion.of("24"))
-        }
+        jvmToolchain(24)
     }
+
     buildFeatures {
         viewBinding = true
         dataBinding = true
+    }
+
+    lint {
+        targetSdk = 36
     }
 }
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":dictionary"))
+    implementation(project(":reader"))
+    implementation(project(":info"))
 
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.compose.ui.ui)
+    implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
@@ -46,7 +54,7 @@ dependencies {
     implementation(libs.androidx.preference.ktx)
     implementation(libs.material)
 
-    // Markdown
+    // Markdown (legacy View widget for frozen HelpFragment / InfoFragment)
     //noinspection GradleDependency Required for MarkdownView view
     implementation(libs.markdownview.android.v1)
 

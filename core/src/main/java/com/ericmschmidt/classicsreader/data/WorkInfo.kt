@@ -47,7 +47,8 @@ data class WorkInfo(
     val editor: String = "",
     val translator: String = "",
     val offset: Int = 1,
-    val englishOffset: Int = 1
+    val englishOffset: Int = 1,
+    val format: ContentFormat = ContentFormat.XML,
 ) {
 
 
@@ -71,5 +72,10 @@ data class WorkInfo(
         const val POEM = 2
         const val DICTIONARY = 4
         const val GRAMMAR = 8
+    }
+
+    enum class ContentFormat {
+        XML,
+        EPUB,
     }
 }

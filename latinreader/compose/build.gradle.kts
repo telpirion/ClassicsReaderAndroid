@@ -17,22 +17,28 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    androidResources {
+        localeFilters += "en"
+    }
+
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
+
     kotlin {
-        jvmToolchain {
-            languageVersion.set(JavaLanguageVersion.of("24"))
-        }
+        jvmToolchain(24)
     }
+
     testOptions {
         emulatorControl {
             enable = true
         }
     }
+
     packaging {
         resources {
             excludes.add("META-INF/LICENSE.md")
@@ -52,15 +58,18 @@ dependencies {
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
     implementation(libs.androidx.compose.ui.tooling.preview)
-    implementation(libs.androidx.material3)
+    implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.activity.compose)
-    implementation(libs.material3.window.size.class1)
-    androidTestImplementation(libs.ui.test.junit4)
-    androidTestImplementation(libs.junit.jupiter)
-    debugImplementation(libs.ui.tooling)
+    implementation(libs.androidx.compose.material3.windowSizeClass)
+
+    debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 
     testImplementation(libs.junit)
+
+    androidTestImplementation(platform(libs.androidx.compose.bom))
+    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
+    androidTestImplementation(libs.junit.jupiter)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.espresso.device)

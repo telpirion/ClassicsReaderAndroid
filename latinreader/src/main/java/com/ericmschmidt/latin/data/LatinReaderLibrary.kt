@@ -136,7 +136,8 @@ class LatinReaderLibrary : Library() {
             author = "C. Sallusti Crispi",
             englishTitle = "The Jugurthine War",
             englishAuthor = "Sallust",
-            location = R.raw.sallust_jugur_eng,
+            location = R.raw.sallust_jugur_lat,
+            englishLocation = R.raw.sallust_jugur_eng,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Chapter 1", 0, 0),

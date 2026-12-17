@@ -6,7 +6,7 @@ import androidx.preference.CheckBoxPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
-import com.ericmschmidt.classicsreader.R
+import com.ericmschmidt.classicsreader.views.R
 
 /**
  * Displays the settings for this app.

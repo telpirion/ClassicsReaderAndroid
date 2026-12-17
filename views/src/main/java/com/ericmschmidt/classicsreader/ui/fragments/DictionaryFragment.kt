@@ -1,6 +1,7 @@
 package com.ericmschmidt.classicsreader.ui.fragments
 
 import android.os.Bundle
+import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
@@ -67,10 +68,9 @@ class DictionaryFragment : Fragment() {
 
         // Convert text as user types.
         if (isNonRomanChar) {
-            val watcher: TextWatcher? = converter?.getTextWatcher(searchQuery)
+            val activeConverter = converter
                 ?: Objects.requireNonNull(MyApplication.applicationInstance().textConverter)
-                    ?.getTextWatcher(searchQuery)
-            searchQuery.addTextChangedListener(watcher)
+            activeConverter?.let { searchQuery.addTextChangedListener(it.createTextWatcher(searchQuery)) }
         }
 
         searchQuery.setOnEditorActionListener { v, _, _ ->
@@ -123,5 +123,31 @@ class DictionaryFragment : Fragment() {
 
         val dictionaryProgress = view?.findViewById<ProgressBar>(R.id.dictionary_progress)
         dictionaryProgress?.visibility = View.INVISIBLE
+    }
+}
+
+private fun ITextConverter.createTextWatcher(editText: EditText): TextWatcher {
+    return object : TextWatcher {
+        private var isCanceled = false
+
+        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+
+        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+            if (!isCanceled) {
+                isCanceled = true
+                val searchString = editText.text.toString()
+                val source = convertTargetToSourceCharacters(searchString)
+                val formatted = convertSourceToTargetCharacters(source)
+                    .orEmpty()
+                    .replace("\n", "")
+                    .replace(" ", "")
+                editText.setText(formatted)
+                editText.setSelection(formatted.length)
+            }
+        }
+
+        override fun afterTextChanged(s: Editable?) {
+            isCanceled = false
+        }
     }
 }

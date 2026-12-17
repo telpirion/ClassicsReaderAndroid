@@ -27,7 +27,7 @@ class PreferencesDataStore(val context: Context) {
         val RECENTLY_READ = stringPreferencesKey(SettingsFields.RECENTLY_READ)
     }
 
-    fun preferencesFlow(): Flow<PreferencesState> = context.dataStore.data.map { preferences ->
+    fun preferencesFlow(): Flow<PreferencesState> = context.settingsDataStore.data.map { preferences ->
         return@map PreferencesState(
             textSize = preferences[PreferencesKeys.TEXT_SIZE] ?: SettingsFields.TEXT_SIZE_DEFAULT.toInt(),
             poemLines = preferences[PreferencesKeys.POEM_LINES] ?: SettingsFields.POEM_LINES_DEFAULT.toInt(),
@@ -58,19 +58,19 @@ class PreferencesDataStore(val context: Context) {
     }
 
     private suspend fun writeStringSetting(context: Context, key: Preferences.Key<String>, newValue: String) {
-        context.dataStore.edit { settings ->
+        context.settingsDataStore.edit { settings ->
             settings[key] = newValue
         }
     }
 
     private suspend fun writeIntSetting(context: Context, key: Preferences.Key<Int>, newValue: Int) {
-        context.dataStore.edit { settings ->
+        context.settingsDataStore.edit { settings ->
             settings[key] = newValue
         }
     }
 
     private suspend fun writeBoolSetting(context: Context, key: Preferences.Key<Boolean>, newValue: Boolean) {
-        context.dataStore.edit { settings ->
+        context.settingsDataStore.edit { settings ->
             settings[key] = newValue
         }
     }

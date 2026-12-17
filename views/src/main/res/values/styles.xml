@@ -1,0 +1,9 @@
+<resources>
+
+    <style name="AppTheme" parent="Base.AppTheme">
+        <item name="colorSecondary">@color/colorSecondary</item>
+        <item name="colorPrimaryVariant">@color/colorPrimaryLight</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+    </style>
+
+</resources>
