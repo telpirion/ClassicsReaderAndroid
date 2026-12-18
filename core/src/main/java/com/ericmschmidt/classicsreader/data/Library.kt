@@ -13,7 +13,13 @@ open class Library {
 
     open fun getGrammar(): WorkInfo? = null
 
+    /** EPUB-backed grammar for Compose (free of legacy `R.raw` XML references for R8 shrinking). */
+    open fun getEpubGrammar(): WorkInfo? = null
+
     open fun getCollection(): ArrayList<WorkInfo>? = null
+
+    /** EPUB-backed catalog for Compose (free of legacy `R.raw` XML references for R8 shrinking). */
+    open fun getCatalogWorks(): List<WorkInfo> = emptyList()
 
     open fun getDictionaryInfo(): WorkInfo? = null
 
@@ -21,20 +27,36 @@ open class Library {
 
     open fun getDictionaryAssetName(): String? = null
 
-    private val cachedCollection: ArrayList<WorkInfo>? by lazy { getCollection() }
+    // Avoid `by lazy` on `cachedCollection` so `Library.<init>` never captures `getCollection()`
+    // and R8 can strip legacy `R.raw` book XMLs from Compose release builds.
+    @Volatile
+    private var cachedCollection: ArrayList<WorkInfo>? = null
+    private val cachedCatalog: List<WorkInfo> by lazy { getCatalogWorks() }
+
+    private fun resolveCollection(): ArrayList<WorkInfo>? =
+        cachedCollection ?: synchronized(this) {
+            cachedCollection ?: getCollection()?.also { cachedCollection = it }
+        }
 
     /**
-     * Gets the WorkInfo for the specified work ID.
+     * Gets the WorkInfo for the specified work ID (legacy XML-backed catalog for `:views`).
      */
     fun getWorkInfoByID(id: String?): WorkInfo? {
-        return cachedCollection?.find { it.id == id }
+        return resolveCollection()?.find { it.id == id }
+    }
+
+    /**
+     * Gets the WorkInfo for the specified work ID from the EPUB-backed Compose catalog.
+     */
+    fun getCatalogWorkById(id: String?): WorkInfo? {
+        return cachedCatalog.find { it.id == id }
     }
 
     /**
      * Gets information about all of the texts in the work.
      */
     fun getWorks(): Array<WorkInfo> {
-        return cachedCollection?.toTypedArray() ?: emptyArray()
+        return resolveCollection()?.toTypedArray() ?: emptyArray()
     }
 
     @Composable

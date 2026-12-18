@@ -16,12 +16,14 @@ import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSiz
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,6 +48,8 @@ import com.telpirion.compose.navigation.TopLevelRoute
 import com.telpirion.compose.navigation.rememberNavigationState
 import com.telpirion.compose.ui.components.ReaderTopAppBar
 import com.telpirion.compose.ui.components.TopBarAction
+import com.telpirion.compose.ui.screens.DictionarySavedState
+import com.telpirion.compose.ui.screens.toSavedState
 import kotlinx.coroutines.launch
 
 @Composable
@@ -55,10 +59,32 @@ fun ReaderApp(
     val navigationState = rememberNavigationState(startRoute = LibraryRoute)
     val navigator = remember(navigationState) { Navigator(navigationState) }
 
+    // Persist dictionary/vocab state across orientation changes, foldable posture switches, and
+    // process death; read only inside Factory.create and updated via SideEffect to avoid extra
+    // recompositions in ReaderApp.
+    val savedDictionaryState = rememberSerializable(
+        stateSerializer = DictionarySavedState.serializer(),
+    ) {
+        mutableStateOf(DictionarySavedState())
+    }
     val dictionaryViewModel: DictionaryViewModel = viewModel(
-        factory = DictionaryViewModel.Factory,
+        factory = remember {
+            DictionaryViewModel.factory { savedDictionaryState.value.toRestoredState() }
+        },
     )
     val dictionaryUiState by dictionaryViewModel.uiState.collectAsStateWithLifecycle()
+    SideEffect {
+        if (dictionaryUiState.metadata != null ||
+            dictionaryUiState.searchQuery.isNotEmpty() ||
+            dictionaryUiState.activeEntry != null ||
+            dictionaryUiState.vocabEntry != null
+        ) {
+            val snapshot = dictionaryUiState.toSavedState()
+            if (savedDictionaryState.value != snapshot) {
+                savedDictionaryState.value = snapshot
+            }
+        }
+    }
 
     val context = LocalContext.current
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
@@ -95,6 +121,11 @@ fun ReaderApp(
                 selectedReferenceTab = selectedReferenceTab,
                 onSelectReferenceTab = { selectedReferenceTab = it },
                 dictionaryViewModel = dictionaryViewModel,
+                onLookupWord = { word ->
+                    dictionaryViewModel.search(word)
+                    selectedReferenceTab = ReferenceTab.Dictionary
+                    navigator.openReference()
+                },
                 setTopBarActions = { actions -> topBarActions = actions },
                 modifier = modifier,
             )

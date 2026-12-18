@@ -49,6 +49,8 @@ data class WorkInfo(
     val offset: Int = 1,
     val englishOffset: Int = 1,
     val format: ContentFormat = ContentFormat.XML,
+    val epubAsset: String = "",
+    val englishEpubAsset: String = "",
 ) {
 
 

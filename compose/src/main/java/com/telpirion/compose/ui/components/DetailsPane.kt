@@ -45,7 +45,7 @@ import com.telpirion.compose.ui.theme.TelpirionGray
 fun DetailsPanePreview(
     @PreviewParameter(LibraryPreviewProvider::class) library: Library
 ) {
-    val works = library.getWorks()
+    val works = library.getCatalogWorks().toTypedArray()
     val selectedItem = SelectedItem(0)
     DetailsPane(item = selectedItem, works = works, onReadClick = {}, onDismiss = {})
 }

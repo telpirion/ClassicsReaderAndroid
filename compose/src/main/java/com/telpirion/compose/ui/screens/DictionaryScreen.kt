@@ -48,10 +48,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSerializable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -77,6 +77,7 @@ import com.telpirion.compose.ui.components.TopBarAction
 import com.telpirion.compose.ui.components.formatDictionaryHtml
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.serializer
 import com.ericmschmidt.classicsreader.R as CoreResources
 
 const val DICTIONARY_BROWSE_LIST_TAG = "DictionaryBrowseList"
@@ -120,9 +121,13 @@ fun DictionaryScreen(
         setTopBarActions(listOf(TopBarAction(tocLabel, openToc)))
     }
 
-    var lastHandledOpenRequestId by rememberSaveable { mutableIntStateOf(0) }
+    var lastHandledOpenRequestId by rememberSerializable(stateSerializer = Int.serializer()) {
+        mutableStateOf(0)
+    }
     LaunchedEffect(uiState.openDetailRequestId) {
-        if (uiState.openDetailRequestId > lastHandledOpenRequestId) {
+        if (uiState.openDetailRequestId == 0) {
+            lastHandledOpenRequestId = 0
+        } else if (uiState.openDetailRequestId != lastHandledOpenRequestId) {
             lastHandledOpenRequestId = uiState.openDetailRequestId
             scaffoldNavigator.navigateTo(
                 ListDetailPaneScaffoldRole.Detail,
@@ -132,7 +137,7 @@ fun DictionaryScreen(
     }
 
     when {
-        uiState.isLoading && uiState.metadata == null -> {
+        uiState.isLoading && uiState.metadata == null && uiState.activeEntry == null && uiState.searchResults == null -> {
             Column(
                 modifier = modifier
                     .fillMaxSize()
@@ -209,7 +214,17 @@ fun DictionaryScreen(
                     showBackButton = isSinglePane,
                     onBack = { scope.launch { scaffoldNavigator.navigateBack() } },
                     onSelectHomonym = { sortOrder -> onSelectEntry(sortOrder, false) },
-                    onStepPage = onStepPage,
+                    onStepPage = { delta ->
+                        onStepPage(delta)
+                        if (scaffoldNavigator.currentDestination?.pane != ListDetailPaneScaffoldRole.Detail) {
+                            scope.launch {
+                                scaffoldNavigator.navigateTo(
+                                    ListDetailPaneScaffoldRole.Detail,
+                                    uiState.activeEntry?.sortOrder,
+                                )
+                            }
+                        }
+                    },
                     onOpenToc = openToc,
                 )
             }
@@ -345,7 +360,9 @@ private fun DictionaryBrowsePane(
             }
 
             results != null -> {
+                val resultsListState = rememberLazyListState()
                 LazyColumn(
+                    state = resultsListState,
                     modifier = Modifier
                         .fillMaxSize()
                         .testTag(DICTIONARY_BROWSE_LIST_TAG),
@@ -488,8 +505,14 @@ private fun DictionaryDetailPane(
     }
 
     val scrollState = rememberScrollState()
+    var lastScrolledSortOrder by rememberSerializable(stateSerializer = Int.serializer()) {
+        mutableStateOf(entry.sortOrder)
+    }
     LaunchedEffect(entry.sortOrder) {
-        scrollState.scrollTo(0)
+        if (entry.sortOrder != lastScrolledSortOrder) {
+            lastScrolledSortOrder = entry.sortOrder
+            scrollState.scrollTo(0)
+        }
     }
 
     val colors = MaterialTheme.colorScheme

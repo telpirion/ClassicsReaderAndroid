@@ -30,10 +30,9 @@ fun PrettyCardLazyVerticalGrid(
     modifier: Modifier = Modifier,
     selectedWork: WorkInfo? = null,
     isTranslation: Boolean = false,
-    onCardClick : (WorkInfo) -> Unit = {}
+    onCardClick : (WorkInfo) -> Unit = {},
+    works: Array<WorkInfo> = library.getCatalogWorks().toTypedArray(),
 ) {
-    val works = library.getWorks()
-
     LazyVerticalGrid(
         modifier = modifier.padding(8.dp),
         columns = GridCells.Adaptive(minSize = 150.dp),

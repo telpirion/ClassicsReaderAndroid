@@ -19,6 +19,11 @@ android {
 
     androidResources {
         localeFilters += "en"
+        noCompress += "epub"
+    }
+
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
     }
 
     buildTypes {
@@ -35,6 +40,8 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
     implementation(project(":core"))
     implementation(project(":compose"))
     implementation(project(":greekreader"))

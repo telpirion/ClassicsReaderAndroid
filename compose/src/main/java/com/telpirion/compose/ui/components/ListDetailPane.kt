@@ -59,7 +59,7 @@ fun ListDetailPane(
 
     val scaffoldNavigator = rememberListDetailPaneScaffoldNavigator<SelectedItem>()
     val scope = rememberCoroutineScope()
-    val works = resolvedLibrary.getWorks()
+    val works = remember(resolvedLibrary) { resolvedLibrary.getCatalogWorks().toTypedArray() }
 
     // Get display type from preferences
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
@@ -100,7 +100,8 @@ fun ListDetailPane(
                         modifier = modifier,
                         selectedWork = selectedWork,
                         onCardClick = onItemClick,
-                        isTranslation = isTranslation
+                        isTranslation = isTranslation,
+                        works = works,
                     )
                 } else {
                     PrettyCardLazyList(
@@ -108,7 +109,8 @@ fun ListDetailPane(
                         modifier = modifier,
                         selectedWork = selectedWork,
                         onRowClick = onItemClick,
-                        isTranslation = isTranslation
+                        isTranslation = isTranslation,
+                        works = works,
                     )
                 }
             }

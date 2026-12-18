@@ -37,8 +37,8 @@ fun PrettyCardLazyList(
     selectedWork: WorkInfo? = null,
     isTranslation: Boolean = false,
     onRowClick: (WorkInfo) -> Unit = {},
+    works: Array<WorkInfo> = library.getCatalogWorks().toTypedArray(),
 ) {
-    val works = library.getWorks()
     LazyColumn(
         modifier = modifier.fillMaxWidth()
             .background(Color.White)

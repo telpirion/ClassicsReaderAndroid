@@ -9,6 +9,7 @@ import com.ericmschmidt.classicsreader.data.DictionaryIndexItem
 import com.ericmschmidt.classicsreader.data.DictionaryMetadata
 import com.ericmschmidt.classicsreader.data.DictionaryQueryNormalizer
 import com.ericmschmidt.classicsreader.data.DictionaryRepository
+import com.ericmschmidt.classicsreader.data.DictionaryRestoredState
 import com.ericmschmidt.classicsreader.data.DictionarySearchOutcome
 import com.ericmschmidt.classicsreader.data.ParsedDictionaryQuery
 import com.ericmschmidt.classicsreader.data.TocPrefix
@@ -148,6 +149,7 @@ class DictionaryViewModelTest {
         entries: List<DictionaryEntry> = latinEntries,
         isGreek: Boolean = false,
         converter: ITextConverter? = null,
+        initialState: DictionaryRestoredState? = null,
         block: suspend (DictionaryViewModel, FakeDictionaryDataSource) -> Unit,
     ) = runBlocking {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
@@ -159,6 +161,7 @@ class DictionaryViewModelTest {
             suggestionDebounceMs = 0L,
             mainDispatcher = Dispatchers.Unconfined,
             externalScope = scope,
+            initialState = initialState,
         )
         try {
             block(vm, ds)
@@ -279,6 +282,47 @@ class DictionaryViewModelTest {
             vm.search("αμος")
             assertEquals(2, vm.uiState.value.activeHomonyms.size)
             assertEquals(listOf("ἁμός1", "ἁμός2"), vm.uiState.value.activeHomonyms.map { it.headword })
+        }
+    }
+
+    @Test
+    fun restoresSnapshotWithoutResettingToFirstEntryOrDuplicatingHistory() {
+        val snapshot = DictionaryRestoredState(
+            searchQuery = "fac-",
+            submittedQuery = "fac-",
+            activeSortOrder = 3,
+            activeEntry = latinEntries[3],
+            expandedLetter = "F",
+            vocabSortOrder = 1,
+            vocabFromHistory = true,
+            vocabEntry = latinEntries[1],
+        )
+        withViewModel(initialState = snapshot) { vm, _ ->
+            val state = vm.uiState.value
+            assertFalse(state.isLoading)
+            assertEquals("fac-", state.searchQuery)
+            assertEquals("fac-", state.submittedQuery)
+            assertTrue(state.isPartialStemMode)
+            assertEquals(listOf("facile", "faciō"), state.searchResults?.map { it.headword })
+            // Preserves user's chosen entry (faciō, sortOrder 3) instead of resetting to 0 or first stem hit.
+            assertEquals("faciō", state.activeEntry?.headword)
+            assertEquals("F", state.expandedLetter)
+            assertEquals(0, state.openDetailRequestId)
+            assertTrue(state.searchHistory.isEmpty())
+
+            // Preserves vocab entry across loadVocab(forceRefresh = false).
+            vm.loadVocab(forceRefresh = false)
+            assertEquals("abacus", vm.uiState.value.vocabEntry?.headword)
+            assertTrue(vm.uiState.value.vocabFromHistory)
+        }
+    }
+
+    @Test
+    fun restoresEntryBySortOrderWhenInlineSnapshotOmitted() {
+        val snapshot = DictionaryRestoredState(activeSortOrder = 2, activeEntry = null)
+        withViewModel(initialState = snapshot) { vm, _ ->
+            assertEquals("facile", vm.uiState.value.activeEntry?.headword)
+            assertNull(vm.uiState.value.searchResults)
         }
     }
 }

@@ -18,18 +18,39 @@ import com.ericmschmidt.latinreader.R
 class LatinReaderLibrary : Library() {
 
     /**
-     * Gets the collection of works for this app.
-     * @return WorkInfo the collection
+     * Gets the collection of works for legacy XML readers (`:views`).
      */
-    override fun getCollection() = arrayListOf(
+    override fun getCollection(): ArrayList<WorkInfo> = ArrayList(
+        buildCatalogWorks().map { work ->
+            val raw = legacyRawLocations(work.id)
+            if (raw != null) {
+                work.copy(
+                    location = raw.first,
+                    englishLocation = raw.second,
+                    format = WorkInfo.ContentFormat.XML,
+                )
+            } else {
+                work
+            }
+        },
+    )
+
+    /**
+     * EPUB-backed catalog for Compose, intentionally free of `R.raw.*` XML references so R8
+     * resource shrinking strips legacy XML texts from the Compose release APK.
+     */
+    override fun getCatalogWorks(): List<WorkInfo> = buildCatalogWorks()
+
+    private fun buildCatalogWorks(): List<WorkInfo> = listOf(
         WorkInfo(
             id = "CaesarBG",
             author = "C. Julius Caesar",
             title = "De Bello Gallico",
             englishAuthor = "Caesar",
             englishTitle = "The Gallic War",
-            location = R.raw.caes_bg_lat,
-            englishLocation = R.raw.caes_bg_eng,
+            epubAsset = "books/CaesarBG_la.epub",
+            englishEpubAsset = "books/CaesarBG_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("COMMENTARIUS PRIMUS", 0, 0),
@@ -51,8 +72,9 @@ class LatinReaderLibrary : Library() {
             author = "Q. Horatius Flaccus",
             englishTitle = "The Odes and Carmen Saeculare of Horace",
             englishAuthor = "Horace",
-            location = R.raw.hor_carm_lat,
-            englishLocation = R.raw.hor_carm_eng,
+            epubAsset = "books/Horace_la.epub",
+            englishEpubAsset = "books/Horace_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.POEM,
             tocEntries = arrayListOf(
                 TOCEntry("Book 1", 0, 0),
@@ -69,8 +91,9 @@ class LatinReaderLibrary : Library() {
             author = "T. Lucretius Caro",
             englishTitle = "On the Nature of Things",
             englishAuthor = "Lucretius",
-            location = R.raw.lucretius_lat,
-            englishLocation = R.raw.lucretius_eng,
+            epubAsset = "books/Lucretius_la.epub",
+            englishEpubAsset = "books/Lucretius_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.POEM,
             tocEntries = arrayListOf(
                 TOCEntry("Liber Primus", 0, 0),
@@ -90,8 +113,9 @@ class LatinReaderLibrary : Library() {
             author = "P. Ovidius Naso",
             englishTitle = "Metamorphoses",
             englishAuthor = "Ovid",
-            location = R.raw.ovid_met_lat,
-            englishLocation = R.raw.ovid_met_eng,
+            epubAsset = "books/OvidM_la.epub",
+            englishEpubAsset = "books/OvidM_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.POEM,
             tocEntries = arrayListOf(
                 TOCEntry("Book 1", 0, 0),
@@ -119,8 +143,9 @@ class LatinReaderLibrary : Library() {
             author = "G. Petronius Arbiter",
             englishTitle = "Satyricon, Fragmenta, and Poems",
             englishAuthor = "Petronius",
-            location = R.raw.petr_lat,
-            englishLocation = R.raw.petr_eng,
+            epubAsset = "books/Petronius_la.epub",
+            englishEpubAsset = "books/Petronius_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Satyricon", 0, 0),
@@ -136,8 +161,9 @@ class LatinReaderLibrary : Library() {
             author = "C. Sallusti Crispi",
             englishTitle = "The Jugurthine War",
             englishAuthor = "Sallust",
-            location = R.raw.sallust_jugur_lat,
-            englishLocation = R.raw.sallust_jugur_eng,
+            epubAsset = "books/SalJug_la.epub",
+            englishEpubAsset = "books/SalJug_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Chapter 1", 0, 0),
@@ -264,8 +290,9 @@ class LatinReaderLibrary : Library() {
             author = "L. Annaeus Seneca",
             englishTitle = "Apocolocyntosis",
             englishAuthor = "Seneca",
-            location = R.raw.sen_apoc_lat,
-            englishLocation = R.raw.sen_apoc_eng,
+            epubAsset = "books/SenApoc_la.epub",
+            englishEpubAsset = "books/SenApoc_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Section 1", 0, 0),
@@ -294,8 +321,9 @@ class LatinReaderLibrary : Library() {
             author = "P. Vergilius Maro",
             englishTitle = "The Aeneid",
             englishAuthor = "Vergil",
-            location = R.raw.verg_a_lat,
-            englishLocation = R.raw.verg_a_eng,
+            epubAsset = "books/VirgA_la.epub",
+            englishEpubAsset = "books/VirgA_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.POEM,
             tocEntries = arrayListOf(
                 TOCEntry("Book 1", 0, 0),
@@ -321,8 +349,9 @@ class LatinReaderLibrary : Library() {
             title = "Ab Urbe Condita, liber I-II",
             englishAuthor = "Livy",
             englishTitle = "The History of Rome, books 1-2",
-            location = R.raw.livy_01_02_lat,
-            englishLocation = R.raw.livy_01_02_eng,
+            epubAsset = "books/Livy1_la.epub",
+            englishEpubAsset = "books/Livy1_en.epub",
+            format = WorkInfo.ContentFormat.EPUB,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Book 1", 0, 0),
@@ -357,14 +386,34 @@ class LatinReaderLibrary : Library() {
 
     override fun getDictionaryAssetName(): String = "lewis.db.gz"
 
-    override fun getGrammar(): WorkInfo = WorkInfo(
+    override fun getEpubGrammar(): WorkInfo = WorkInfo(
         id = "grammar",
-        title = "ALLEN AND GREENOUGH'S NEW LATIN GRAMMAR FOR SCHOOLS AND COLLEGES FOUNDED ON COMPARATIVE GRAMMAR",
-        author = "J. B. GREENOUGH and J. H. ALLEN",
-        englishTitle = "ALLEN AND GREENOUGH'S NEW LATIN GRAMMAR FOR SCHOOLS AND COLLEGES FOUNDED ON COMPARATIVE GRAMMAR",
-        englishAuthor = "J. B. GREENOUGH and J. H. ALLEN",
+        title = "Allen and Greenough's New Latin Grammar",
+        author = "J. B. Greenough and J. H. Allen",
+        englishTitle = "Allen and Greenough's New Latin Grammar",
+        englishAuthor = "J. B. Greenough and J. H. Allen",
+        editor = "J. B. Greenough, G. L. Kittredge, A. A. Howard, B. L. D'Ooge",
+        epubAsset = "allen_and_greenough.epub",
+        format = WorkInfo.ContentFormat.EPUB,
+        workType = WorkInfo.WorkType.GRAMMAR,
+    )
+
+    override fun getGrammar(): WorkInfo = getEpubGrammar().copy(
         location = R.raw.allenandgreenough,
         englishLocation = R.raw.allenandgreenough,
-        workType = WorkInfo.WorkType.GRAMMAR
+        format = WorkInfo.ContentFormat.XML,
     )
+
+    private fun legacyRawLocations(id: String): Pair<Int, Int>? = when (id) {
+        "CaesarBG" -> R.raw.caes_bg_lat to R.raw.caes_bg_eng
+        "Horace" -> R.raw.hor_carm_lat to R.raw.hor_carm_eng
+        "Lucretius" -> R.raw.lucretius_lat to R.raw.lucretius_eng
+        "OvidM" -> R.raw.ovid_met_lat to R.raw.ovid_met_eng
+        "Petronius" -> R.raw.petr_lat to R.raw.petr_eng
+        "SalJug" -> R.raw.sallust_jugur_lat to R.raw.sallust_jugur_eng
+        "SenApoc" -> R.raw.sen_apoc_lat to R.raw.sen_apoc_eng
+        "VirgA" -> R.raw.verg_a_lat to R.raw.verg_a_eng
+        "Livy1" -> R.raw.livy_01_02_lat to R.raw.livy_01_02_eng
+        else -> null
+    }
 }

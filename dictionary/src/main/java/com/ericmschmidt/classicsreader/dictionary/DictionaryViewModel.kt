@@ -13,6 +13,7 @@ import com.ericmschmidt.classicsreader.data.DictionaryIndexItem
 import com.ericmschmidt.classicsreader.data.DictionaryMetadata
 import com.ericmschmidt.classicsreader.data.DictionaryQueryNormalizer
 import com.ericmschmidt.classicsreader.data.DictionaryRepository
+import com.ericmschmidt.classicsreader.data.DictionaryRestoredState
 import com.ericmschmidt.classicsreader.data.DictionarySearchOutcome
 import com.ericmschmidt.classicsreader.data.TocLetterBucket
 import com.ericmschmidt.classicsreader.data.TocPrefix
@@ -34,6 +35,7 @@ data class DictionaryUiState(
     val isGreek: Boolean = false,
     val metadata: DictionaryMetadata? = null,
     val searchQuery: String = "",
+    val submittedQuery: String? = null,
     val betaCodePreview: String? = null,
     val suggestions: List<DictionaryIndexItem> = emptyList(),
     val searchResults: List<DictionaryIndexItem>? = null,
@@ -74,11 +76,25 @@ class DictionaryViewModel(
     private val suggestionDebounceMs: Long = SUGGESTION_DEBOUNCE_MS,
     private val mainDispatcher: CoroutineDispatcher = Dispatchers.Main.immediate,
     private val externalScope: CoroutineScope? = null,
+    initialState: DictionaryRestoredState? = null,
 ) : ViewModel() {
 
     private val scope: CoroutineScope get() = externalScope ?: viewModelScope
+    private val pendingRestore: DictionaryRestoredState? = initialState?.takeUnless { it.isEmpty }
+    private var hasUserMutated = false
 
-    private val _uiState = MutableStateFlow(DictionaryUiState(isGreek = repository.isGreek))
+    private val _uiState = MutableStateFlow(
+        DictionaryUiState(
+            isGreek = repository.isGreek,
+            searchQuery = pendingRestore?.searchQuery.orEmpty(),
+            submittedQuery = pendingRestore?.submittedQuery,
+            betaCodePreview = pendingRestore?.searchQuery?.let { computeBetaCodePreview(it) },
+            activeEntry = pendingRestore?.activeEntry,
+            expandedLetter = pendingRestore?.expandedLetter,
+            vocabEntry = pendingRestore?.vocabEntry,
+            vocabFromHistory = pendingRestore?.vocabFromHistory ?: false,
+        ),
+    )
     val uiState: StateFlow<DictionaryUiState> = _uiState.asStateFlow()
 
     private val loadedChunks = LinkedHashSet<Int>()
@@ -103,22 +119,69 @@ class DictionaryViewModel(
         initJob = scope.launch(mainDispatcher) {
             _uiState.update { it.copy(isLoading = true, errorMessage = null) }
             try {
+                val restored = pendingRestore
                 val metadata = repository.getMetadata()
                 val tocBuckets = DictionaryQueryNormalizer.groupTocByLetter(repository.getTocPrefixes())
-                val firstChunk = repository.getEntriesSlice(0, CHUNK_SIZE)
-                val firstEntry = repository.getEntryBySortOrder(0)
-                val homonyms = firstEntry?.let { repository.getHomonyms(it.headwordNormalized) }.orEmpty()
+
+                var restoredResults: List<DictionaryIndexItem>? = null
+                var restoredPartialStem = false
+                var restoredStemTooShort = false
+                var restoredMinStem = DictionaryQueryNormalizer.MIN_STEM_LENGTH
+                val submitted = restored?.submittedQuery?.trim().orEmpty()
+                if (submitted.isNotEmpty() && !hasUserMutated) {
+                    val limit = if (submitted.endsWith('-')) STEM_RESULT_LIMIT else SEARCH_RESULT_LIMIT
+                    when (val outcome = repository.search(submitted, limit = limit)) {
+                        DictionarySearchOutcome.Empty -> {
+                            restoredResults = null
+                        }
+                        is DictionarySearchOutcome.StemTooShort -> {
+                            restoredResults = emptyList()
+                            restoredPartialStem = true
+                            restoredStemTooShort = true
+                            restoredMinStem = outcome.minLength
+                        }
+                        is DictionarySearchOutcome.Results -> {
+                            restoredResults = outcome.items
+                            restoredPartialStem = outcome.isPartialStem
+                        }
+                    }
+                }
+
+                val requestedSort = restored?.activeSortOrder
+                val keepEmptyResult = submitted.isNotEmpty() &&
+                    restoredResults?.isEmpty() == true &&
+                    !restoredStemTooShort &&
+                    requestedSort == null
+                val targetSort = when {
+                    requestedSort != null && metadata.entryCount > 0 ->
+                        requestedSort.coerceIn(0, metadata.entryCount - 1)
+                    !restoredResults.isNullOrEmpty() -> restoredResults.first().sortOrder
+                    keepEmptyResult -> null
+                    metadata.entryCount > 0 -> 0
+                    else -> null
+                }
+                val targetChunk = (targetSort ?: 0) / CHUNK_SIZE
+                val initialChunk = if (metadata.entryCount > 0) {
+                    repository.getEntriesSlice(targetChunk * CHUNK_SIZE, CHUNK_SIZE)
+                } else {
+                    emptyList()
+                }
+                val targetEntry = targetSort?.let { repository.getEntryBySortOrder(it) }
+                val homonyms = targetEntry?.let { repository.getHomonyms(it.headwordNormalized) }.orEmpty()
+                val restoredVocab = restored?.vocabSortOrder
+                    ?.takeIf { it in 0 until metadata.entryCount }
+                    ?.let { repository.getEntryBySortOrder(it) }
 
                 loadedChunks.clear()
                 loadingChunks.clear()
-                if (firstChunk.isNotEmpty()) loadedChunks.add(0)
+                if (initialChunk.isNotEmpty()) loadedChunks.add(targetChunk)
 
-                val initialMap = HashMap<Int, DictionaryIndexItem>(firstChunk.size).apply {
-                    for (item in firstChunk) put(item.sortOrder, item)
+                val initialMap = HashMap<Int, DictionaryIndexItem>(initialChunk.size).apply {
+                    for (item in initialChunk) put(item.sortOrder, item)
                 }
 
                 _uiState.update { state ->
-                    val shouldPreserveActive = state.activeEntry != null
+                    val preserveLive = hasUserMutated
                     state.copy(
                         isLoading = false,
                         errorMessage = null,
@@ -126,8 +189,22 @@ class DictionaryViewModel(
                         tocBuckets = tocBuckets,
                         expandedLetter = state.expandedLetter ?: tocBuckets.firstOrNull()?.letter,
                         browseItems = initialMap,
-                        activeEntry = if (shouldPreserveActive) state.activeEntry else firstEntry,
-                        activeHomonyms = if (shouldPreserveActive) state.activeHomonyms else homonyms,
+                        searchResults = if (preserveLive) state.searchResults else restoredResults,
+                        isPartialStemMode = if (preserveLive) state.isPartialStemMode else restoredPartialStem,
+                        stemTooShort = if (preserveLive) state.stemTooShort else restoredStemTooShort,
+                        minStemLength = if (preserveLive) state.minStemLength else restoredMinStem,
+                        activeEntry = if (preserveLive) state.activeEntry else targetEntry,
+                        activeHomonyms = if (preserveLive) state.activeHomonyms else homonyms,
+                        vocabEntry = if (preserveLive || state.vocabEntry != null) {
+                            state.vocabEntry
+                        } else {
+                            restoredVocab
+                        },
+                        vocabFromHistory = if (preserveLive || state.vocabEntry != null) {
+                            state.vocabFromHistory
+                        } else {
+                            restored?.vocabFromHistory ?: false
+                        },
                     )
                 }
             } catch (t: Throwable) {
@@ -142,6 +219,7 @@ class DictionaryViewModel(
     }
 
     fun onQueryChange(query: String) {
+        hasUserMutated = true
         val preview = computeBetaCodePreview(query)
         _uiState.update { it.copy(searchQuery = query, betaCodePreview = preview) }
         suggestionJob?.cancel()
@@ -149,6 +227,7 @@ class DictionaryViewModel(
         if (query.isBlank()) {
             _uiState.update {
                 it.copy(
+                    submittedQuery = null,
                     suggestions = emptyList(),
                     searchResults = null,
                     isPartialStemMode = false,
@@ -196,6 +275,7 @@ class DictionaryViewModel(
     }
 
     fun search(query: String = _uiState.value.searchQuery) {
+        hasUserMutated = true
         val trimmed = query.trim()
         suggestionJob?.cancel()
         searchJob?.cancel()
@@ -208,6 +288,7 @@ class DictionaryViewModel(
         _uiState.update {
             it.copy(
                 searchQuery = trimmed,
+                submittedQuery = trimmed,
                 betaCodePreview = computeBetaCodePreview(trimmed),
                 suggestions = emptyList(),
                 errorMessage = null,
@@ -259,11 +340,13 @@ class DictionaryViewModel(
     }
 
     fun selectSuggestion(item: DictionaryIndexItem) {
+        hasUserMutated = true
         suggestionJob?.cancel()
         searchJob?.cancel()
         _uiState.update {
             it.copy(
                 searchQuery = item.headword,
+                submittedQuery = null,
                 betaCodePreview = null,
                 suggestions = emptyList(),
                 stemTooShort = false,
@@ -278,12 +361,14 @@ class DictionaryViewModel(
     }
 
     fun clearSearch() {
+        hasUserMutated = true
         suggestionJob?.cancel()
         searchJob?.cancel()
         val activeSort = _uiState.value.activeEntry?.sortOrder ?: 0
         _uiState.update {
             it.copy(
                 searchQuery = "",
+                submittedQuery = null,
                 betaCodePreview = null,
                 suggestions = emptyList(),
                 searchResults = null,
@@ -338,6 +423,7 @@ class DictionaryViewModel(
     }
 
     fun selectEntry(sortOrder: Int, recordHistory: Boolean = false) {
+        hasUserMutated = true
         scope.launch(mainDispatcher) {
             openEntryInternal(sortOrder, openDetail = true, requestScroll = false, recordHistory = recordHistory)
         }
@@ -349,6 +435,7 @@ class DictionaryViewModel(
         val current = _uiState.value.activeEntry?.sortOrder ?: return
         val target = (current + delta).coerceIn(0, total - 1)
         if (target == current) return
+        hasUserMutated = true
         loadBrowseWindow(target)
         scope.launch(mainDispatcher) {
             openEntryInternal(target, openDetail = false, requestScroll = true)
@@ -362,11 +449,13 @@ class DictionaryViewModel(
     }
 
     fun jumpToTocPrefix(prefix: TocPrefix) {
+        hasUserMutated = true
         suggestionJob?.cancel()
         searchJob?.cancel()
         _uiState.update {
             it.copy(
                 searchQuery = "",
+                submittedQuery = null,
                 betaCodePreview = null,
                 suggestions = emptyList(),
                 searchResults = null,
@@ -388,6 +477,7 @@ class DictionaryViewModel(
         val state = _uiState.value
         if (!forceRefresh && state.vocabEntry != null) return
         if (state.vocabIsLoading) return
+        if (forceRefresh) hasUserMutated = true
         val excludeSortOrder = if (forceRefresh) state.vocabEntry?.sortOrder else null
         _uiState.update { it.copy(vocabIsLoading = true) }
         scope.launch(mainDispatcher) {
@@ -465,13 +555,18 @@ class DictionaryViewModel(
         private const val STEM_RESULT_LIMIT = 200
         private const val SUGGESTION_DEBOUNCE_MS = 120L
 
-        val Factory: ViewModelProvider.Factory = viewModelFactory {
+        val Factory: ViewModelProvider.Factory = factory()
+
+        fun factory(
+            initialStateProvider: () -> DictionaryRestoredState? = { null },
+        ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val application = this[APPLICATION_KEY] as Application
                 val converter = MyApplication.applicationInstance().textConverter
                 DictionaryViewModel(
                     repository = DictionaryRepository(application),
                     textConverter = converter,
+                    initialState = initialStateProvider(),
                 )
             }
         }

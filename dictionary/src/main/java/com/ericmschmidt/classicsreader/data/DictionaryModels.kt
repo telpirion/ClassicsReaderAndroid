@@ -64,3 +64,24 @@ data class VocabSelection(
     val entry: DictionaryEntry,
     val fromHistory: Boolean,
 )
+
+/** Compact snapshot used to restore dictionary and vocabulary UI across recreation or process death. */
+data class DictionaryRestoredState(
+    val searchQuery: String = "",
+    val submittedQuery: String? = null,
+    val activeSortOrder: Int? = null,
+    val activeEntry: DictionaryEntry? = null,
+    val expandedLetter: String? = null,
+    val vocabSortOrder: Int? = null,
+    val vocabFromHistory: Boolean = false,
+    val vocabEntry: DictionaryEntry? = null,
+) {
+    val isEmpty: Boolean
+        get() = searchQuery.isEmpty() &&
+            submittedQuery == null &&
+            activeSortOrder == null &&
+            activeEntry == null &&
+            expandedLetter == null &&
+            vocabSortOrder == null &&
+            vocabEntry == null
+}

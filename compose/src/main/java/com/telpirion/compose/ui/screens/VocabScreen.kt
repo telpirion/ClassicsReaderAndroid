@@ -24,7 +24,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSerializable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -40,6 +43,7 @@ import com.ericmschmidt.classicsreader.dictionary.DictionaryUiState
 import com.telpirion.compose.R
 import com.telpirion.compose.ui.components.TopBarAction
 import com.telpirion.compose.ui.components.formatDictionaryHtml
+import kotlinx.serialization.builtins.serializer
 
 const val VOCAB_HEADWORD_TAG = "VocabHeadword"
 const val VOCAB_CONTENT_TAG = "VocabContent"
@@ -105,8 +109,14 @@ fun VocabScreen(
                 formatDictionaryHtml(entry.bodyHtml, colors)
             }
             val scrollState = rememberScrollState()
+            var lastScrolledSortOrder by rememberSerializable(stateSerializer = Int.serializer()) {
+                mutableStateOf(entry.sortOrder)
+            }
             LaunchedEffect(entry.sortOrder) {
-                scrollState.scrollTo(0)
+                if (entry.sortOrder != lastScrolledSortOrder) {
+                    lastScrolledSortOrder = entry.sortOrder
+                    scrollState.scrollTo(0)
+                }
             }
 
             Column(

@@ -38,6 +38,8 @@ class PseudoLibrary : Library() {
         )
     }
 
+    override fun getCatalogWorks(): List<WorkInfo> = getCollection()
+
     override fun getDictionaryInfo(): WorkInfo {
         return WorkInfo(
             id = "test_dictionary",

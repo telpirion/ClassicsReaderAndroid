@@ -16,10 +16,30 @@ import com.ericmschmidt.greekreader.R
  */
 class GreekReaderLibrary: Library() {
     /**
-     * Gets the collection of works for this app.
-     * @return the collection
+     * Gets the collection of works for legacy XML readers (`:views`).
      */
-    override fun getCollection() = arrayListOf(
+    override fun getCollection(): ArrayList<WorkInfo> = ArrayList(
+        buildCatalogWorks().map { work ->
+            val raw = legacyRawLocations(work.id)
+            if (raw != null) {
+                work.copy(
+                    location = raw.first,
+                    englishLocation = raw.second,
+                    format = WorkInfo.ContentFormat.XML,
+                )
+            } else {
+                work
+            }
+        },
+    )
+
+    /**
+     * EPUB-backed catalog for Compose, intentionally free of `R.raw.*` XML references so R8
+     * resource shrinking strips legacy XML texts from the Compose release APK.
+     */
+    override fun getCatalogWorks(): List<WorkInfo> = buildCatalogWorks()
+
+    private fun buildCatalogWorks(): List<WorkInfo> = listOf(
             WorkInfo(
                 id = "AristotlePol",
                 title = "Politics",
@@ -28,8 +48,9 @@ class GreekReaderLibrary: Library() {
                 translator = "H. Rackham",
                 englishTitle = "Politics",
                 englishAuthor = "Aristotle",
-                location = R.raw.gk_aristot_pol_gk,
-                englishLocation = R.raw.aristot_pol_eng,
+                epubAsset = "books/AristotlePol_grc.epub",
+                englishEpubAsset = "books/AristotlePol_en.epub",
+                format = WorkInfo.ContentFormat.EPUB,
                 workType = WorkInfo.WorkType.PROSE,
                 image = R.drawable.work_politics,
                 description = aristotlePoliticsDescription,
@@ -51,8 +72,9 @@ class GreekReaderLibrary: Library() {
                 editor = "Thomas W. Allen",
                 englishAuthor = "Homer",
                 englishTitle = "Iliad",
-                location = R.raw.gk_hom_il_gk,
-                englishLocation = R.raw.hom_il_eng,
+                epubAsset = "books/HomerIliad_grc.epub",
+                englishEpubAsset = "books/HomerIliad_en.epub",
+                format = WorkInfo.ContentFormat.EPUB,
                 workType = WorkInfo.WorkType.POEM,
                 offset = 1,
                 image = R.drawable.work_iliad,
@@ -91,8 +113,9 @@ class GreekReaderLibrary: Library() {
                 translator = "A.T. Murray, Ph.D.",
                 englishAuthor = "Homer",
                 englishTitle = "Odyssey",
-                location = R.raw.gk_hom_od_gk,
-                englishLocation = R.raw.hom_od_eng,
+                epubAsset = "books/HomerOdyssey_grc.epub",
+                englishEpubAsset = "books/HomerOdyssey_en.epub",
+                format = WorkInfo.ContentFormat.EPUB,
                 workType = WorkInfo.WorkType.POEM,
                 offset = 1,
                 image = R.drawable.work_odyssey,
@@ -131,8 +154,9 @@ class GreekReaderLibrary: Library() {
                 translator = "Carleton L. Brownson",
                 englishAuthor = "Xenophon",
                 englishTitle = "Anabasis",
-                location = R.raw.gk_xen_anab_gk,
-                englishLocation = R.raw.xen_anab_eng,
+                epubAsset = "books/XenophonAn_grc.epub",
+                englishEpubAsset = "books/XenophonAn_en.epub",
+                format = WorkInfo.ContentFormat.EPUB,
                 workType = WorkInfo.WorkType.PROSE,
                 image = R.drawable.work_anabasis,
                 description = xenophonAnabasisDescription,
@@ -153,8 +177,9 @@ class GreekReaderLibrary: Library() {
                 translator = "W.R.M. Lamb, M.A.",
                 englishTitle = "Speeches",
                 englishAuthor = "Lysias",
-                location = R.raw.gk_lys_gk,
-                englishLocation = R.raw.lys_eng,
+                epubAsset = "books/Lysias_grc.epub",
+                englishEpubAsset = "books/Lysias_en.epub",
+                format = WorkInfo.ContentFormat.EPUB,
                 workType = WorkInfo.WorkType.PROSE,
                 image = R.drawable.work_speeches,
                 description = lysiasDescription,
@@ -219,14 +244,29 @@ class GreekReaderLibrary: Library() {
 
     override fun getDictionaryAssetName(): String = "ml.db.gz"
 
-    override fun getGrammar(): WorkInfo = WorkInfo(
+    override fun getEpubGrammar(): WorkInfo = WorkInfo(
         id = "grammar",
         title = "A Greek Grammar for Colleges",
         author = "Herbert Weir Smyth",
         englishTitle = "A Greek Grammar for Colleges",
         englishAuthor = "Herbert Weir Smyth",
+        epubAsset = "smyth.epub",
+        format = WorkInfo.ContentFormat.EPUB,
+        workType = WorkInfo.WorkType.GRAMMAR,
+    )
+
+    override fun getGrammar(): WorkInfo = getEpubGrammar().copy(
         location = R.raw.smyth,
         englishLocation = R.raw.smyth,
-        workType = WorkInfo.WorkType.GRAMMAR
+        format = WorkInfo.ContentFormat.XML,
     )
+
+    private fun legacyRawLocations(id: String): Pair<Int, Int>? = when (id) {
+        "AristotlePol" -> R.raw.gk_aristot_pol_gk to R.raw.aristot_pol_eng
+        "HomerIliad" -> R.raw.gk_hom_il_gk to R.raw.hom_il_eng
+        "HomerOdyssey" -> R.raw.gk_hom_od_gk to R.raw.hom_od_eng
+        "XenophonAn" -> R.raw.gk_xen_anab_gk to R.raw.xen_anab_eng
+        "Lysias" -> R.raw.gk_lys_gk to R.raw.lys_eng
+        else -> null
+    }
 }

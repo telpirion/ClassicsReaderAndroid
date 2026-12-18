@@ -9,8 +9,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
 import com.ericmschmidt.classicsreader.info.HelpInfoScreen
 import com.telpirion.compose.ui.components.TopBarAction
+import com.telpirion.compose.ui.screens.EpubReaderScreen
 import com.telpirion.compose.ui.screens.LibraryScreen
-import com.telpirion.compose.ui.screens.ReadingScreen
 import com.telpirion.compose.ui.screens.ReferenceScreen
 import com.telpirion.compose.ui.screens.SettingsScreen
 
@@ -22,6 +22,7 @@ fun ReaderAppNavDisplay(
     selectedReferenceTab: ReferenceTab,
     onSelectReferenceTab: (ReferenceTab) -> Unit,
     dictionaryViewModel: DictionaryViewModel,
+    onLookupWord: (String) -> Unit,
     setTopBarActions: (List<TopBarAction>) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -34,17 +35,19 @@ fun ReaderAppNavDisplay(
         }
 
         entry<RecentRoute> {
-            ReadingScreen(
+            EpubReaderScreen(
                 workId = recentWorkId,
                 isTranslation = false,
+                onLookupWord = onLookupWord,
                 setTopBarActions = setTopBarActions,
             )
         }
 
         entry<ReaderRoute> { route ->
-            ReadingScreen(
+            EpubReaderScreen(
                 workId = route.workId,
                 isTranslation = route.isTranslation,
+                onLookupWord = onLookupWord,
                 setTopBarActions = setTopBarActions,
             )
         }
@@ -54,6 +57,7 @@ fun ReaderAppNavDisplay(
                 selectedTab = selectedReferenceTab,
                 onSelectTab = onSelectReferenceTab,
                 dictionaryViewModel = dictionaryViewModel,
+                onLookupWord = onLookupWord,
                 setTopBarActions = setTopBarActions,
             )
         }

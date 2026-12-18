@@ -28,6 +28,13 @@ val Context.dictionaryDataStore: DataStore<Preferences> by preferencesDataStore(
 )
 
 /**
+ * Single DataStore instance for EPUB reading progress (serialized locator JSON keyed by work ID).
+ */
+val Context.readingProgressDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "reading_progress",
+)
+
+/**
  * Single DataStore instance for app settings.
  *
  * Migrates legacy SharedPreferences ("settings") and any settings keys written to

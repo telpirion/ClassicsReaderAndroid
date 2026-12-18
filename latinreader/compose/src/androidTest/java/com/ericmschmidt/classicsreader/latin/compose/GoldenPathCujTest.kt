@@ -25,8 +25,10 @@ import com.telpirion.compose.ui.screens.DICTIONARY_ENTRY_CONTENT_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_HEADWORD_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_TOC_BUTTON_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_TOC_LIST_TAG
+import com.telpirion.compose.ui.screens.GRAMMAR_SECTION_FIELD_TAG
+import com.telpirion.compose.ui.screens.GRAMMAR_SECTION_GO_TAG
+import com.telpirion.compose.ui.screens.READER_POSITION_TAG
 import com.telpirion.compose.ui.screens.READING_SCREEN_TAG
-import com.telpirion.compose.ui.screens.READING_TEXT_TAG
 import com.telpirion.compose.ui.screens.VOCAB_CONTENT_TAG
 import com.telpirion.compose.ui.screens.VOCAB_HEADWORD_TAG
 import org.junit.Assert.assertEquals
@@ -65,6 +67,32 @@ class GoldenPathCujTest {
         composeTestRule.onNodeWithTag(DICTIONARY_ENTRY_CONTENT_TAG)
             .assertIsDisplayed()
             .assertTextContains("make", substring = true, ignoreCase = true)
+    }
+
+    @Test
+    fun cuj_dictionaryPersistsAcrossActivityRecreation() {
+        val searchBox = composeTestRule.onNodeWithTag("SearchField")
+        composeTestRule.waitUntil(5_000) { searchBox.isDisplayed() }
+
+        searchBox.performTextInput("facio")
+        searchBox.performImeAction()
+        composeTestRule.waitUntil(15_000) {
+            composeTestRule.onNodeWithTag(DICTIONARY_HEADWORD_TAG).isDisplayed() &&
+                readNodeText(DICTIONARY_HEADWORD_TAG) == "faciō"
+        }
+
+        // Simulates orientation / foldable mode-change Activity recreation with saved instance state.
+        composeTestRule.activityRule.scenario.recreate()
+
+        composeTestRule.waitUntil(15_000) {
+            composeTestRule.onNodeWithTag(DICTIONARY_HEADWORD_TAG).isDisplayed() &&
+                readNodeText(DICTIONARY_HEADWORD_TAG) == "faciō"
+        }
+        composeTestRule.onNodeWithTag(DICTIONARY_ENTRY_CONTENT_TAG)
+            .assertIsDisplayed()
+            .assertTextContains("make", substring = true, ignoreCase = true)
+        composeTestRule.onNodeWithTag("SearchField")
+            .assertTextContains("facio", substring = true)
     }
 
     @Test
@@ -151,16 +179,17 @@ class GoldenPathCujTest {
         }
         composeTestRule.onNodeWithText("Read").performClick()
 
-        composeTestRule.waitUntil(10_000) {
+        composeTestRule.waitUntil(20_000) {
             composeTestRule.onNodeWithTag(READING_SCREEN_TAG).isDisplayed() &&
-                readNodeText(READING_TEXT_TAG).isNotBlank()
+                composeTestRule.onAllNodesWithText("Page ", substring = true).fetchSemanticsNodes().isNotEmpty()
         }
-        val firstPage = readNodeText(READING_TEXT_TAG)
+        val firstPosition = readNodeText(READER_POSITION_TAG)
+        assertTrue("Expected initial page label, got: $firstPosition", firstPosition.startsWith("Page "))
 
         composeTestRule.onNodeWithContentDescription("Next page").performClick()
-        composeTestRule.waitUntil(5_000) {
-            val secondPage = readNodeText(READING_TEXT_TAG)
-            secondPage.isNotBlank() && secondPage != firstPage
+        composeTestRule.waitUntil(15_000) {
+            val updated = readNodeText(READER_POSITION_TAG)
+            updated.isNotBlank() && updated != firstPosition
         }
 
         // Open parallel English translation pane from overflow menu.
@@ -169,10 +198,57 @@ class GoldenPathCujTest {
             composeTestRule.onNodeWithText("Show English").isDisplayed()
         }
         composeTestRule.onNodeWithText("Show English").performClick()
-        composeTestRule.waitUntil(10_000) {
+        composeTestRule.waitUntil(15_000) {
             composeTestRule.onNodeWithTag(SUPPORTING_PANE_TAG).isDisplayed()
         }
         composeTestRule.onNodeWithTag(SUPPORTING_PANE_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun cuj_grammarOpenSectionJumpAndNoTranslationToggle() {
+        composeTestRule.onAllNodesWithText("Reference").onFirst().performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithText("Grammar").isDisplayed()
+        }
+        composeTestRule.onNodeWithText("Grammar").performClick()
+
+        composeTestRule.waitUntil(20_000) {
+            composeTestRule.onNodeWithTag(READING_SCREEN_TAG).isDisplayed() &&
+                composeTestRule.onNodeWithTag(GRAMMAR_SECTION_FIELD_TAG).isDisplayed() &&
+                composeTestRule.onAllNodesWithText("Page ", substring = true).fetchSemanticsNodes().isNotEmpty()
+        }
+
+        val field = composeTestRule.onNodeWithTag(GRAMMAR_SECTION_FIELD_TAG)
+        val goButton = composeTestRule.onNodeWithTag(GRAMMAR_SECTION_GO_TAG)
+
+        val initialPos = readNodeText(READER_POSITION_TAG)
+        if (!initialPos.startsWith("Page 1 ")) {
+            field.performTextInput("1")
+            goButton.performClick()
+            composeTestRule.waitUntil(15_000) {
+                readNodeText(READER_POSITION_TAG) != initialPos
+            }
+            field.performTextClearance()
+        }
+        val posAt1 = readNodeText(READER_POSITION_TAG)
+
+        field.performTextInput("145")
+        goButton.performClick()
+        composeTestRule.waitUntil(15_000) {
+            val pos = readNodeText(READER_POSITION_TAG)
+            pos.startsWith("Page ") && pos != posAt1
+        }
+        assertTrue(
+            composeTestRule.onAllNodesWithText("Section not found").fetchSemanticsNodes().isEmpty(),
+        )
+
+        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithText("Table of Contents").isDisplayed()
+        }
+        assertTrue(
+            composeTestRule.onAllNodesWithText("Show English").fetchSemanticsNodes().isEmpty(),
+        )
     }
 
     @Test
