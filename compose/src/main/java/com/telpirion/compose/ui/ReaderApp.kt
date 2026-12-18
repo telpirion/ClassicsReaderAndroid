@@ -39,6 +39,7 @@ import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
 import com.ericmschmidt.classicsreader.dictionary.DictionaryUiState
 import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
+import com.telpirion.compose.downloads.CatalogViewModel
 import com.telpirion.compose.navigation.LibraryRoute
 import com.telpirion.compose.navigation.Navigator
 import com.telpirion.compose.navigation.ReaderAppNavDisplay
@@ -86,6 +87,12 @@ fun ReaderApp(
         }
     }
 
+    val catalogViewModel: CatalogViewModel = viewModel(
+        factory = CatalogViewModel.Factory,
+    )
+    val catalogWorks by catalogViewModel.works.collectAsStateWithLifecycle()
+    val downloadStates by catalogViewModel.downloadStates.collectAsStateWithLifecycle()
+
     val context = LocalContext.current
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
     val preferencesFlow = remember(preferencesDataStore) { preferencesDataStore.preferencesFlow() }
@@ -121,6 +128,12 @@ fun ReaderApp(
                 selectedReferenceTab = selectedReferenceTab,
                 onSelectReferenceTab = { selectedReferenceTab = it },
                 dictionaryViewModel = dictionaryViewModel,
+                catalogWorks = catalogWorks,
+                downloadStates = downloadStates,
+                onDownloadWork = catalogViewModel::download,
+                onCancelDownload = catalogViewModel::cancel,
+                onDeleteDownload = catalogViewModel::delete,
+                onRefreshCatalog = catalogViewModel::refreshCatalog,
                 onLookupWord = { word ->
                     dictionaryViewModel.search(word)
                     selectedReferenceTab = ReferenceTab.Dictionary

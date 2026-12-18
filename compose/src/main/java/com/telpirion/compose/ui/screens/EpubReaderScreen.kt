@@ -51,6 +51,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
+import com.ericmschmidt.classicsreader.data.WorkInfo
 import com.ericmschmidt.classicsreader.reader.EpubReaderUiState
 import com.ericmschmidt.classicsreader.reader.EpubReaderViewModel
 import com.ericmschmidt.classicsreader.reader.ReaderController
@@ -90,6 +91,7 @@ fun EpubReaderScreen(
     setTopBarActions: (List<TopBarAction>) -> Unit,
     modifier: Modifier = Modifier,
     isGrammar: Boolean = false,
+    catalogWorks: List<WorkInfo> = emptyList(),
 ) {
     if (LocalInspectionMode.current) {
         Box(modifier = modifier.fillMaxSize().testTag(READING_SCREEN_TAG))
@@ -108,16 +110,17 @@ fun EpubReaderScreen(
         else -> workId
     }
 
-    val workInfo = remember(resolvedWorkId, isGrammar) {
-        if (!isGrammar && resolvedWorkId.isBlank()) {
-            null
-        } else {
-            EpubReaderViewModel.resolveWorkInfo(resolvedWorkId, isGrammar)
+    val workInfo = remember(resolvedWorkId, isGrammar, catalogWorks) {
+        when {
+            isGrammar -> EpubReaderViewModel.resolveWorkInfo(resolvedWorkId, true)
+            resolvedWorkId.isBlank() -> null
+            else -> catalogWorks.firstOrNull { it.id == resolvedWorkId }
+                ?: EpubReaderViewModel.resolveWorkInfo(resolvedWorkId, false)
         }
     }
 
-    if (workInfo == null) {
-        LaunchedEffect(isGrammar, resolvedWorkId) { setTopBarActions(emptyList()) }
+    if (workInfo == null || (!isGrammar && !workInfo.isBundled && workInfo.epubAsset.isBlank())) {
+        LaunchedEffect(isGrammar, resolvedWorkId, workInfo?.epubAsset) { setTopBarActions(emptyList()) }
         Box(
             modifier = modifier
                 .fillMaxSize()
@@ -125,7 +128,11 @@ fun EpubReaderScreen(
             contentAlignment = Alignment.Center,
         ) {
             Text(
-                text = stringResource(CoreResources.string.reading_no_book_open),
+                text = if (workInfo != null && !workInfo.isBundled) {
+                    stringResource(R.string.reader_book_not_downloaded)
+                } else {
+                    stringResource(CoreResources.string.reading_no_book_open)
+                },
                 textAlign = TextAlign.Center,
             )
         }
@@ -133,7 +140,7 @@ fun EpubReaderScreen(
     }
 
     val viewModel: EpubReaderViewModel = viewModel(
-        key = "${workInfo.id}_${isTranslation}_$isGrammar",
+        key = "${workInfo.id}_${isTranslation}_${isGrammar}_${workInfo.epubAsset}",
         factory = remember(context, workInfo, isTranslation) {
             EpubReaderViewModel.factory(
                 application = context.applicationContext as Application,

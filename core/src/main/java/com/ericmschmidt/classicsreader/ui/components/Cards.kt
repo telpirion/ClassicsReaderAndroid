@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -42,7 +44,8 @@ fun PrettyCard(
     modifier: Modifier = Modifier,
     isTranslation: Boolean = false,
     isSelected: Boolean = false,
-    onCardClick: (WorkInfo) -> Unit = {}
+    onCardClick: (WorkInfo) -> Unit = {},
+    badgeText: String? = null,
 ) {
 
     val cardColors = if (isSelected) {
@@ -86,6 +89,12 @@ fun PrettyCard(
                 text = if (!isTranslation) workInfo.author  else workInfo.englishAuthor,
                 textAlign = TextAlign.Left
             )
+            if (!badgeText.isNullOrBlank()) {
+                WorkStatusBadge(
+                    text = badgeText,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
     }
 }
@@ -96,7 +105,8 @@ fun PrettyRow(
     modifier: Modifier = Modifier,
     isTranslation: Boolean = false,
     isSelected: Boolean = false,
-    onClick: (WorkInfo) -> Unit = {}
+    onClick: (WorkInfo) -> Unit = {},
+    badgeText: String? = null,
 ) {
     val cardColors = if (isSelected) {
         CardDefaults.cardColors(
@@ -141,8 +151,33 @@ fun PrettyRow(
                     text = if(!isTranslation) workInfo.author else workInfo.englishAuthor,
                     textAlign = TextAlign.Left
                 )
+                if (!badgeText.isNullOrBlank()) {
+                    WorkStatusBadge(
+                        text = badgeText,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun WorkStatusBadge(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+        )
     }
 }
 

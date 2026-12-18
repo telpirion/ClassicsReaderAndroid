@@ -38,6 +38,7 @@ fun PrettyCardLazyList(
     isTranslation: Boolean = false,
     onRowClick: (WorkInfo) -> Unit = {},
     works: Array<WorkInfo> = library.getCatalogWorks().toTypedArray(),
+    badgeForWork: (WorkInfo) -> String? = { null },
 ) {
     LazyColumn(
         modifier = modifier.fillMaxWidth()
@@ -51,7 +52,9 @@ fun PrettyCardLazyList(
                 workInfo = it,
                 onClick = onRowClick,
                 isSelected = selectedWork?.id == it.id,
-                isTranslation = isTranslation)
+                isTranslation = isTranslation,
+                badgeText = badgeForWork(it),
+            )
         }
     }
 }

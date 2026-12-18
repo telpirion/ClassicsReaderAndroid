@@ -14,14 +14,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
 import com.ericmschmidt.classicsreader.MyApplication
 import com.ericmschmidt.classicsreader.data.Library
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
 import com.ericmschmidt.classicsreader.data.WorkInfo
 import com.ericmschmidt.classicsreader.data.placeholders.PseudoLibrary
+import com.ericmschmidt.classicsreader.reader.BookDownloadState
 import com.ericmschmidt.classicsreader.ui.components.PrettyCardLazyList
 import com.ericmschmidt.classicsreader.ui.components.PrettyCardLazyVerticalGrid
+import com.telpirion.compose.R
 import com.telpirion.compose.ui.DevicePreviews
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
@@ -40,6 +43,11 @@ fun ListDetailPane(
     onOpenWork: (workId: String, isTranslation: Boolean) -> Unit = { _, _ -> },
     onDismiss: () -> Unit = {},
     library: Library? = null,
+    catalogWorks: List<WorkInfo>? = null,
+    downloadStates: Map<String, BookDownloadState> = emptyMap(),
+    onDownloadWork: (String) -> Unit = {},
+    onCancelDownload: (String) -> Unit = {},
+    onDeleteDownload: (String) -> Unit = {},
 ) {
 
     // Fix for Preview: The application context is not available in previews.
@@ -59,7 +67,34 @@ fun ListDetailPane(
 
     val scaffoldNavigator = rememberListDetailPaneScaffoldNavigator<SelectedItem>()
     val scope = rememberCoroutineScope()
-    val works = remember(resolvedLibrary) { resolvedLibrary.getCatalogWorks().toTypedArray() }
+    val works = remember(resolvedLibrary, catalogWorks) {
+        (catalogWorks ?: resolvedLibrary.getCatalogWorks()).toTypedArray()
+    }
+    val badgeDownload = stringResource(R.string.badge_download)
+    val badgeDownloading = stringResource(R.string.badge_downloading)
+    val badgeDownloaded = stringResource(R.string.badge_downloaded)
+    val badgeUpdate = stringResource(R.string.badge_update)
+    val badgeFailed = stringResource(R.string.badge_failed)
+    val badgeForWork: (WorkInfo) -> String? = remember(
+        downloadStates,
+        badgeDownload,
+        badgeDownloading,
+        badgeDownloaded,
+        badgeUpdate,
+        badgeFailed,
+    ) {
+        { work ->
+            when (downloadStates[work.id]) {
+                BookDownloadState.Bundled -> null
+                is BookDownloadState.Available -> badgeDownload
+                is BookDownloadState.Downloading -> badgeDownloading
+                is BookDownloadState.Downloaded -> badgeDownloaded
+                is BookDownloadState.UpdateAvailable -> badgeUpdate
+                is BookDownloadState.Failed -> badgeFailed
+                null -> if (work.isBundled) null else badgeDownload
+            }
+        }
+    }
 
     // Get display type from preferences
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
@@ -88,11 +123,7 @@ fun ListDetailPane(
         listPane = {
             AnimatedPane {
                 val selectedWork = scaffoldNavigator.currentDestination?.contentKey?.id?.let {
-                    if (it >= 0) {
-                        works[scaffoldNavigator.currentDestination?.contentKey?.id as Int]
-                    } else {
-                        null
-                    }
+                    works.getOrNull(it)
                 }
                 if (displayTypeValue == "Grid") {
                     PrettyCardLazyVerticalGrid(
@@ -102,6 +133,7 @@ fun ListDetailPane(
                         onCardClick = onItemClick,
                         isTranslation = isTranslation,
                         works = works,
+                        badgeForWork = badgeForWork,
                     )
                 } else {
                     PrettyCardLazyList(
@@ -111,6 +143,7 @@ fun ListDetailPane(
                         onRowClick = onItemClick,
                         isTranslation = isTranslation,
                         works = works,
+                        badgeForWork = badgeForWork,
                     )
                 }
             }
@@ -123,15 +156,19 @@ fun ListDetailPane(
                     DetailsPane(
                         item = selectedItem,
                         works = works,
+                        downloadState = works.getOrNull(selectedItem.id)?.id?.let { downloadStates[it] },
                         onReadClick = { workId ->
                             onOpenWork(workId, isTranslation)
                         },
+                        onDownloadClick = onDownloadWork,
+                        onCancelDownloadClick = onCancelDownload,
+                        onDeleteClick = onDeleteDownload,
                         onDismiss = {
                             scope.launch {
                                 scaffoldNavigator.navigateBack()
                                 onDismiss()
                             }
-                        }
+                        },
                     )
                     }
                 }

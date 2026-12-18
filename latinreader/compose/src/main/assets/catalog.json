@@ -1,0 +1,247 @@
+{
+  "catalogVersion": 1,
+  "app": "latin",
+  "baseUrl": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1",
+  "flatAssets": true,
+  "works": [
+    {
+      "id": "CaesarBG",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "De Bello Gallico",
+      "author": "C. Julius Caesar",
+      "englishTitle": "The Gallic War",
+      "englishAuthor": "Caesar",
+      "editor": "T. Rice Holmes",
+      "translator": "W. A. McDevitte, W. S. Bohn",
+      "cover": "work_de_bello_gallico.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/CaesarBG_la.epub",
+        "sizeBytes": 261288,
+        "sha256": "56e282b88e2d396983c654b0f76ea74dc5fa440fbbb3137c1cfce3cf873e534d"
+      },
+      "translation": {
+        "file": "books/CaesarBG_en.epub",
+        "sizeBytes": 278845,
+        "sha256": "c2e6dde8608a8d990c179fc2180e51a3388b9a1a9ea8411cdc0eef1026aa961e"
+      }
+    },
+    {
+      "id": "VirgA",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "Aeneid",
+      "author": "P. Vergilius Maro",
+      "englishTitle": "The Aeneid",
+      "englishAuthor": "Vergil",
+      "editor": "J. B. Greenough",
+      "translator": "Theodore C. Williams",
+      "cover": "work_aeneid.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/VirgA_la.epub",
+        "sizeBytes": 309300,
+        "sha256": "57238a54b80757adf347bc4420692e2b3a2075a7bf3804097e960f929b782534"
+      },
+      "translation": {
+        "file": "books/VirgA_en.epub",
+        "sizeBytes": 385475,
+        "sha256": "747c4456d09857a6b678d95b5642c5a707f1e3b5847d1e55fb27df5a1f709a63"
+      }
+    },
+    {
+      "id": "OvidM",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "Metamorphoses",
+      "author": "P. Ovidius Naso",
+      "englishTitle": "Metamorphoses",
+      "englishAuthor": "Ovid",
+      "editor": "Hugo Magnus",
+      "translator": "Brookes More",
+      "cover": "work_metamorphoses.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/OvidM_la.epub",
+        "sizeBytes": 396715,
+        "sha256": "3d01a167829877d637b6bbb769dd9edc65bdaf6d67a4685eb7016cb960f1c5c5"
+      },
+      "translation": {
+        "file": "books/OvidM_en.epub",
+        "sizeBytes": 503712,
+        "sha256": "e5a8b541edb50185dce4cc52a43b4d94129845717c830325ef6fa599dbe15156"
+      }
+    },
+    {
+      "id": "Lucretius",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "De Rerum Natura",
+      "author": "T. Lucretius Carus",
+      "englishTitle": "On the Nature of Things",
+      "englishAuthor": "Lucretius",
+      "editor": "William Ellery Leonard",
+      "translator": "William Ellery Leonard",
+      "cover": "work_de_rerum_natura.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/Lucretius_la.epub",
+        "sizeBytes": 235935,
+        "sha256": "1cab7dd78e566b60feb922564fd58c1f1c004015123d208509210e447e60a1e5"
+      },
+      "translation": {
+        "file": "books/Lucretius_en.epub",
+        "sizeBytes": 287768,
+        "sha256": "7f4af872b0c141092aebb4236dad99a9c52de1d5724940d9fb5d28df810b3e2b"
+      }
+    },
+    {
+      "id": "Livy1",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "Ab Urbe Condita, liber I-II",
+      "author": "Titus Livius",
+      "englishTitle": "The History of Rome, Books 1-2",
+      "englishAuthor": "Livy",
+      "editor": "Benjamin Oliver Foster, Ph.D.",
+      "translator": "Benjamin Oliver Foster, Ph.D.",
+      "cover": "work_ab_urbe_condita.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/Livy1_la.epub",
+        "sizeBytes": 196947,
+        "sha256": "0f514e35c8b2e2029817cd8bfb108706f8205008ad56af3bd8fa742989027de7"
+      },
+      "translation": {
+        "file": "books/Livy1_en.epub",
+        "sizeBytes": 226049,
+        "sha256": "34179420bebf53247db9d1aa238fc0764a8b74dc11e0b1843097e9dca36d3c29"
+      }
+    },
+    {
+      "id": "Horace",
+      "version": 1,
+      "bundled": false,
+      "workType": "poem",
+      "title": "Carmina",
+      "author": "Q. Horatius Flaccus",
+      "englishTitle": "The Odes and Carmen Saeculare of Horace",
+      "englishAuthor": "Horace",
+      "editor": "Paul Shorey and Gordon J. Laing",
+      "translator": "John Conington",
+      "cover": "work_carmina.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/Horace_la.epub",
+        "sizeBytes": 148996,
+        "sha256": "a115769608617bfc2f91fb88b38a464eac15eccdf426da77338c5e09718036b9",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Horace_la.epub"
+      },
+      "translation": {
+        "file": "books/Horace_en.epub",
+        "sizeBytes": 155774,
+        "sha256": "2fc48d1ab4aadf910e2e88e3903ae2be301f6ae8d7f746d80d71f1d8ddab6ee5",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Horace_en.epub"
+      }
+    },
+    {
+      "id": "Petronius",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "Satyricon, Fragmenta, and Poems",
+      "author": "G. Petronius Arbiter",
+      "englishTitle": "Satyricon, Fragmenta, and Poems",
+      "englishAuthor": "Petronius",
+      "editor": "Michael Heseltine",
+      "translator": "Michael Heseltine",
+      "cover": "work_satyricon.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/Petronius_la.epub",
+        "sizeBytes": 209028,
+        "sha256": "7fce814beba672c9c89c36b2ef1497f1e2cde520d75132dabd48c0879f542c4c",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Petronius_la.epub"
+      },
+      "translation": {
+        "file": "books/Petronius_en.epub",
+        "sizeBytes": 231618,
+        "sha256": "62f50c590f4fe927dc33f6d623e8bfdd1fdbde258bb28fd84a6c40b9351f93a6",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Petronius_en.epub"
+      }
+    },
+    {
+      "id": "SalJug",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "Bellum Jugurthinum",
+      "author": "C. Sallustius Crispus",
+      "englishTitle": "The Jugurthine War",
+      "englishAuthor": "Sallust",
+      "editor": "John Selby Watson",
+      "translator": "John Selby Watson",
+      "cover": "work_de_bellum_jugurthinum.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/SalJug_la.epub",
+        "sizeBytes": 232715,
+        "sha256": "5d34b18370935e3a44845b1880f2afa7bb92a5e1d14204d003d264eac9c7f437",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SalJug_la.epub"
+      },
+      "translation": {
+        "file": "books/SalJug_en.epub",
+        "sizeBytes": 259925,
+        "sha256": "62dae23e9a6cd5a35c0ce6d898760b378bc4d69a12ef21765bde76ae7c4af784",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SalJug_en.epub"
+      }
+    },
+    {
+      "id": "SenApoc",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "Apocolocyntosis",
+      "author": "L. Annaeus Seneca",
+      "englishTitle": "Apocolocyntosis",
+      "englishAuthor": "Seneca",
+      "editor": "W. H. D. Rouse, M.A. Litt. D.",
+      "translator": "W. H. D. Rouse",
+      "cover": "work_apocolocyntosis.webp",
+      "sourceLang": "la",
+      "original": {
+        "file": "books/SenApoc_la.epub",
+        "sizeBytes": 90640,
+        "sha256": "72099b36fdc4a90d5e18c8c4d5dd63ff4f43f84c715869938fa927916635a13f",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SenApoc_la.epub"
+      },
+      "translation": {
+        "file": "books/SenApoc_en.epub",
+        "sizeBytes": 92549,
+        "sha256": "af75569cde67510060d8cd1b1c8c22ea19a5a8316b224c403ec5fec01f53e7dc",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SenApoc_en.epub"
+      }
+    }
+  ],
+  "grammar": {
+    "file": "allen_and_greenough.epub",
+    "sizeBytes": 550972,
+    "sha256": "6af9ae0c12849590bea059d97f2032962b1f70647fdcb4dd018329dffec1b1c6",
+    "chapters": 51,
+    "indexedSections": 1603
+  },
+  "dictionary": {
+    "file": "lewis.db.gz",
+    "sizeBytes": 3382993,
+    "sha256": "f98cf36ae9d18dc5aa051f2d9d9f1f6cb2e19e4306413428428023715b5c152f",
+    "uncompressedBytes": 12242944,
+    "entryCount": 17582,
+    "prefixCount": 1487
+  }
+}

@@ -21,6 +21,10 @@ android {
         }
     }
 
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+
     kotlin {
         jvmToolchain(24)
     }
@@ -36,6 +40,8 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
+
     implementation(project(":core"))
     implementation(project(":dictionary"))
     implementation(project(":reader"))

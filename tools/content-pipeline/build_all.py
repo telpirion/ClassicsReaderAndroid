@@ -17,6 +17,7 @@ from validate_outputs import main as validate_all
 from works_catalog import DIST_DIR, WorkSpec
 
 CATALOG_VERSION = 1
+DEFAULT_BASE_URL = "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1"
 
 
 def _sha256(path: pathlib.Path) -> str:
@@ -27,22 +28,38 @@ def _sha256(path: pathlib.Path) -> str:
     return h.hexdigest()
 
 
-def _file_entry(path: pathlib.Path, app_dir: pathlib.Path) -> dict:
-    return {
-        "file": path.relative_to(app_dir).as_posix(),
+def _file_entry(
+    path: pathlib.Path,
+    app_dir: pathlib.Path,
+    *,
+    base_url: str | None = None,
+    flat_urls: bool = True,
+) -> dict:
+    rel = path.relative_to(app_dir).as_posix()
+    entry: dict = {
+        "file": rel,
         "sizeBytes": path.stat().st_size,
         "sha256": _sha256(path),
     }
+    if base_url:
+        suffix = path.name if flat_urls else rel
+        entry["url"] = f"{base_url.rstrip('/')}/{suffix}"
+    return entry
 
 
 def write_catalogs(
     books: list[tuple[WorkSpec, pathlib.Path, pathlib.Path]],
     grammars: dict[str, tuple[pathlib.Path, int, int]],
     dictionaries: dict[str, tuple[pathlib.Path, int, int, int]],
+    *,
+    base_url: str = DEFAULT_BASE_URL,
+    flat_urls: bool = True,
+    dist_dir: pathlib.Path = DIST_DIR,
 ) -> None:
     by_app: dict[str, list[dict]] = {"latin": [], "greek": []}
     for spec, src_epub, eng_epub in books:
-        app_dir = DIST_DIR / spec.app
+        app_dir = dist_dir / spec.app
+        file_base = None if spec.bundled else base_url
         by_app[spec.app].append(
             {
                 "id": spec.id,
@@ -57,16 +74,18 @@ def write_catalogs(
                 "translator": spec.translator,
                 "cover": spec.cover.name,
                 "sourceLang": spec.source_lang,
-                "original": _file_entry(src_epub, app_dir),
-                "translation": _file_entry(eng_epub, app_dir),
+                "original": _file_entry(src_epub, app_dir, base_url=file_base, flat_urls=flat_urls),
+                "translation": _file_entry(eng_epub, app_dir, base_url=file_base, flat_urls=flat_urls),
             }
         )
 
     for app in ("latin", "greek"):
-        app_dir = DIST_DIR / app
+        app_dir = dist_dir / app
         catalog: dict = {
             "catalogVersion": CATALOG_VERSION,
             "app": app,
+            "baseUrl": base_url.rstrip("/"),
+            "flatAssets": flat_urls,
             "works": by_app[app],
         }
         if app in grammars:
@@ -89,20 +108,62 @@ def write_catalogs(
         print(f"CAT    {app}/catalog.json ({len(by_app[app])} works)")
 
 
+def _load_existing_outputs() -> tuple[
+    list[tuple[WorkSpec, pathlib.Path, pathlib.Path]],
+    dict[str, tuple[pathlib.Path, int, int]],
+    dict[str, tuple[pathlib.Path, int, int, int]],
+]:
+    from works_catalog import WORKS
+
+    books: list[tuple[WorkSpec, pathlib.Path, pathlib.Path]] = []
+    for spec in WORKS:
+        app_dir = DIST_DIR / spec.app / "books"
+        src = app_dir / f"{spec.id}_{spec.source_lang}.epub"
+        eng = app_dir / f"{spec.id}_en.epub"
+        if not src.exists() or not eng.exists():
+            raise FileNotFoundError(f"Missing built EPUB for {spec.id}: {src} / {eng}")
+        books.append((spec, src, eng))
+
+    grammars: dict[str, tuple[pathlib.Path, int, int]] = {}
+    dictionaries: dict[str, tuple[pathlib.Path, int, int, int]] = {}
+    for app in ("latin", "greek"):
+        cat_path = DIST_DIR / app / "catalog.json"
+        if cat_path.exists():
+            existing = json.loads(cat_path.read_text(encoding="utf-8"))
+            if "grammar" in existing:
+                g = existing["grammar"]
+                grammars[app] = (DIST_DIR / app / g["file"], int(g["chapters"]), int(g["indexedSections"]))
+            if "dictionary" in existing:
+                d = existing["dictionary"]
+                dictionaries[app] = (
+                    DIST_DIR / app / d["file"],
+                    int(d["entryCount"]),
+                    int(d["prefixCount"]),
+                    int(d["uncompressedBytes"]),
+                )
+    return books, grammars, dictionaries
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-prepare", action="store_true", help="Skip updating repo raw XML/JSON files from sources/")
     parser.add_argument("--skip-validate", action="store_true", help="Skip output validation")
+    parser.add_argument("--catalogs-only", action="store_true", help="Regenerate catalog.json files from existing dist/ outputs")
+    parser.add_argument("--base-url", default=DEFAULT_BASE_URL, help="HTTPS base URL for downloadable remote EPUBs")
+    parser.add_argument("--nested-urls", action="store_true", help="Preserve relative subdirectories in remote URLs (for R2/GCS/Pages)")
     args = parser.parse_args()
 
-    if not args.skip_prepare:
-        prepare_repo_xmls()
-    books = build_all_books()
-    grammars = build_all_grammars()
-    dictionaries = build_all_dictionaries()
-    write_catalogs(books, grammars, dictionaries)
+    if args.catalogs_only:
+        books, grammars, dictionaries = _load_existing_outputs()
+    else:
+        if not args.skip_prepare:
+            prepare_repo_xmls()
+        books = build_all_books()
+        grammars = build_all_grammars()
+        dictionaries = build_all_dictionaries()
+    write_catalogs(books, grammars, dictionaries, base_url=args.base_url, flat_urls=not args.nested_urls)
 
-    if not args.skip_validate:
+    if not args.skip_validate and not args.catalogs_only:
         return validate_all()
     return 0
 

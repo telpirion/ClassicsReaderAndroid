@@ -19,6 +19,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.telpirion.compose.MainActivity
+import com.telpirion.compose.ui.components.DETAILS_DOWNLOAD_BUTTON_TAG
 import com.telpirion.compose.ui.components.SUPPORTING_PANE_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_BROWSE_LIST_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_ENTRY_CONTENT_TAG
@@ -280,5 +281,21 @@ class GoldenPathCujTest {
         }
         assertEquals(secondWord, readNodeText(DICTIONARY_HEADWORD_TAG))
         composeTestRule.onNodeWithTag(DICTIONARY_ENTRY_CONTENT_TAG).assertIsDisplayed()
+    }
+
+    @Test
+    fun cuj_remoteHerodotusShowsDownloadButton() {
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNode(hasText("Histories", substring = true)).isDisplayed()
+        }
+        composeTestRule.onAllNodesWithText("Histories", substring = true).onFirst().performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithTag(DETAILS_DOWNLOAD_BUTTON_TAG).isDisplayed()
+        }
+        composeTestRule.onNodeWithTag(DETAILS_DOWNLOAD_BUTTON_TAG)
+            .assertTextContains("Download", substring = true)
+        assertTrue(
+            composeTestRule.onAllNodesWithText("Read").fetchSemanticsNodes().isEmpty(),
+        )
     }
 }

@@ -11,6 +11,7 @@ import unittest
 import zipfile
 
 from beta_code import beta_code_to_nfc, compute_prefix3, count_non_nfc_chars, normalize_headword, to_nfc
+from build_all import write_catalogs
 from build_dictionaries import build_dictionary_db
 from build_epubs import convert_work_xml
 from build_grammars import convert_grammar
@@ -231,6 +232,41 @@ class PipelineBuildTest(unittest.TestCase):
             )
             convert_work_xml(src, spec, is_translation=False, output_path=out)
             self.assertEqual([], validate_epub(out))
+
+    def test_write_catalogs_emits_flat_urls_for_remote_works_only(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            tdp = pathlib.Path(td)
+            lat_books = tdp / "latin" / "books"
+            gk_books = tdp / "greek" / "books"
+            lat_books.mkdir(parents=True)
+            gk_books.mkdir(parents=True)
+            b_src = lat_books / "CaesarBG_la.epub"
+            b_eng = lat_books / "CaesarBG_en.epub"
+            r_src = lat_books / "Horace_la.epub"
+            r_eng = lat_books / "Horace_en.epub"
+            for f in (b_src, b_eng, r_src, r_eng):
+                f.write_bytes(b"epub-bytes")
+
+            base = "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1"
+            bundled_spec = WorkSpec(
+                id="CaesarBG", app="latin", source_lang="la", title="BG", author="C",
+                english_title="GW", english_author="C", editor="", translator="",
+                work_type="prose", source_xml=b_src, english_xml=b_eng, cover=tdp / "c.webp", bundled=True,
+            )
+            remote_spec = WorkSpec(
+                id="Horace", app="latin", source_lang="la", title="Carmina", author="H",
+                english_title="Odes", english_author="H", editor="", translator="",
+                work_type="poem", source_xml=r_src, english_xml=r_eng, cover=tdp / "h.webp", bundled=False,
+            )
+            write_catalogs([(bundled_spec, b_src, b_eng), (remote_spec, r_src, r_eng)], {}, {}, base_url=base, dist_dir=tdp)
+
+            cat = json.loads((tdp / "latin" / "catalog.json").read_text(encoding="utf-8"))
+            self.assertEqual(base, cat["baseUrl"])
+            self.assertTrue(cat["flatAssets"])
+            by_id = {w["id"]: w for w in cat["works"]}
+            self.assertNotIn("url", by_id["CaesarBG"]["original"])
+            self.assertEqual(f"{base}/Horace_la.epub", by_id["Horace"]["original"]["url"])
+            self.assertEqual(f"{base}/Horace_en.epub", by_id["Horace"]["translation"]["url"])
 
 
 if __name__ == "__main__":

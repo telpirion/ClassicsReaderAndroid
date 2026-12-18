@@ -27,6 +27,12 @@ open class Library {
 
     open fun getDictionaryAssetName(): String? = null
 
+    /** Bundled offline baseline `catalog.json` asset path for Compose (e.g. `"catalog.json"`). */
+    open fun getCatalogAssetName(): String? = null
+
+    /** HTTPS URL for optional cached refresh of `catalog.json` (used for downloadable EPUBs). */
+    open fun getRemoteCatalogUrl(): String? = null
+
     // Avoid `by lazy` on `cachedCollection` so `Library.<init>` never captures `getCollection()`
     // and R8 can strip legacy `R.raw` book XMLs from Compose release builds.
     @Volatile

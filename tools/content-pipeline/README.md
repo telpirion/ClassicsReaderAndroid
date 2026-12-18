@@ -15,6 +15,8 @@ All stored Greek polytonic text is normalized to **1-to-1 precomposed UTF-8 (Uni
 cd tools/content-pipeline
 python3 fetch_sources.py     # downloads Perseus TEI XMLs into sources/ (gitignored)
 python3 build_all.py         # updates repo XMLs/JSON, builds EPUBs + SQLite + catalogs, validates
+python3 build_all.py --catalogs-only  # refreshes catalog.json (with GitHub Releases URLs) from dist/
+python3 publish_release.py   # dry-run stages & verifies SHA-256 of remote EPUBs + manifests (--execute uploads via gh)
 python3 -m unittest          # runs test_pipeline.py
 ```
 

@@ -11,3 +11,7 @@ const val xenophonAnabasisDescription = "Xenophon's 'Anabasis' is a historical a
 const val lysiasDescription = "A collection of speeches from the Athenian orator Lysias. These legal arguments provide insight into Athenian law, society, and daily life in the 4th century BC, showcasing masterful rhetoric."
 
 const val dictionaryDescription = "An Intermediate Greek-English Lexicon, founded upon the seventh edition of Liddell and Scott's Greek-English Lexicon. A key resource for students of ancient Greek literature and philosophy."
+
+const val herodotusDescription = "Often called the founding work of Western history, Herodotus' 'Histories' chronicles the origins and course of the Greco-Persian Wars alongside wide-ranging accounts of Mediterranean and Near Eastern peoples."
+
+const val platoRepublicDescription = "Plato's 'Republic' is a Socratic dialogue examining the nature of justice, the order and character of the just city-state, and the just soul, featuring the famous Allegory of the Cave."

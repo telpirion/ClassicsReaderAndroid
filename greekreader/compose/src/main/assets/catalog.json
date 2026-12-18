@@ -1,0 +1,195 @@
+{
+  "catalogVersion": 1,
+  "app": "greek",
+  "baseUrl": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1",
+  "flatAssets": true,
+  "works": [
+    {
+      "id": "AristotlePol",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "Politics",
+      "author": "Aristotle",
+      "englishTitle": "Politics",
+      "englishAuthor": "Aristotle",
+      "editor": "W. D. Ross",
+      "translator": "H. Rackham",
+      "cover": "work_politics.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/AristotlePol_grc.epub",
+        "sizeBytes": 290554,
+        "sha256": "d3cdf3b3ff292783eaf8973b80bc74d0f951496b30f53320e3c593905a502075"
+      },
+      "translation": {
+        "file": "books/AristotlePol_en.epub",
+        "sizeBytes": 277543,
+        "sha256": "96e4ec7e16e537dddc9aa1096b0b75a153789c26ab574a7f4e9e70bba1bbe733"
+      }
+    },
+    {
+      "id": "HomerIliad",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "Iliad",
+      "author": "Homer",
+      "englishTitle": "Iliad",
+      "englishAuthor": "Homer",
+      "editor": "Thomas W. Allen",
+      "translator": "A. T. Murray, Ph.D.",
+      "cover": "work_iliad.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/HomerIliad_grc.epub",
+        "sizeBytes": 562768,
+        "sha256": "8df1793fcee53bfb3a1ab3237b80ef31a174af939a3fe05c1c1ba729fe657ee3"
+      },
+      "translation": {
+        "file": "books/HomerIliad_en.epub",
+        "sizeBytes": 408162,
+        "sha256": "b9b156df5143845b51fd098580c82269c71a5eb4f200f0729e84f49504df5df6"
+      }
+    },
+    {
+      "id": "HomerOdyssey",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "Odyssey",
+      "author": "Homer",
+      "englishTitle": "Odyssey",
+      "englishAuthor": "Homer",
+      "editor": "A. T. Murray",
+      "translator": "A. T. Murray, Ph.D.",
+      "cover": "work_odyssey.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/HomerOdyssey_grc.epub",
+        "sizeBytes": 485095,
+        "sha256": "5bf0c0a076bc11ec11f7c3eae4f7cfb10e2894ceb02db844352440557319994b"
+      },
+      "translation": {
+        "file": "books/HomerOdyssey_en.epub",
+        "sizeBytes": 365422,
+        "sha256": "fd31a080f84c48b61c356ea718115002b7917d999b5f9e9483c4b3ccbd368c3b"
+      }
+    },
+    {
+      "id": "XenophonAn",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "Anabasis",
+      "author": "Xenophon",
+      "englishTitle": "Anabasis",
+      "englishAuthor": "Xenophon",
+      "editor": "E. C. Marchant",
+      "translator": "Carleton L. Brownson",
+      "cover": "work_anabasis.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/XenophonAn_grc.epub",
+        "sizeBytes": 243949,
+        "sha256": "478fb242ca31eac7ca6fad9921bccc304e9095420b135ddda4fadb066b04b487"
+      },
+      "translation": {
+        "file": "books/XenophonAn_en.epub",
+        "sizeBytes": 257200,
+        "sha256": "e930187818d662fb36b84a6161865f2ca2c67e472f3abd050414ba53c63eb6ea"
+      }
+    },
+    {
+      "id": "Lysias",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "Speeches",
+      "author": "Lysias",
+      "englishTitle": "Speeches",
+      "englishAuthor": "Lysias",
+      "editor": "W. R. M. Lamb, M.A.",
+      "translator": "W. R. M. Lamb, M.A.",
+      "cover": "work_speeches.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/Lysias_grc.epub",
+        "sizeBytes": 328120,
+        "sha256": "d47bc5c0ede7b4fb9adfca5e9fb18ddedf399f37e994b8d693c1774c2597b1b8"
+      },
+      "translation": {
+        "file": "books/Lysias_en.epub",
+        "sizeBytes": 298366,
+        "sha256": "0bb17061d9d49412273ef6880dc14dbf379129148b0ad06ebb53f15d0375b8d5"
+      }
+    },
+    {
+      "id": "Herodotus",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "Histories",
+      "author": "Herodotus",
+      "englishTitle": "The Histories",
+      "englishAuthor": "Herodotus",
+      "editor": "A. D. Godley",
+      "translator": "A. D. Godley",
+      "cover": "work_default_1.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/Herodotus_grc.epub",
+        "sizeBytes": 701835,
+        "sha256": "b325acd0d5981c66c5968f3d4a97b5ed649fb3b59401cc83b75307b914fb2df2",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Herodotus_grc.epub"
+      },
+      "translation": {
+        "file": "books/Herodotus_en.epub",
+        "sizeBytes": 538851,
+        "sha256": "d55e6f44e96e3e45e9809e513f95319c7ee337b27c2228cf6e7361c32216d3a0",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Herodotus_en.epub"
+      }
+    },
+    {
+      "id": "PlatoRep",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "Republic",
+      "author": "Plato",
+      "englishTitle": "The Republic",
+      "englishAuthor": "Plato",
+      "editor": "John Burnet",
+      "translator": "Paul Shorey",
+      "cover": "work_default_2.webp",
+      "sourceLang": "grc",
+      "original": {
+        "file": "books/PlatoRep_grc.epub",
+        "sizeBytes": 340100,
+        "sha256": "f644d9bd735df73d7a53aa67a6448af7b09aba8791295735587f3fb969f91e9f",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/PlatoRep_grc.epub"
+      },
+      "translation": {
+        "file": "books/PlatoRep_en.epub",
+        "sizeBytes": 296773,
+        "sha256": "af44fc7501db06fc39a4b21139439d9a981bf87097faec9498f1cdc89b0333a7",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/PlatoRep_en.epub"
+      }
+    }
+  ],
+  "grammar": {
+    "file": "smyth.epub",
+    "sizeBytes": 1223365,
+    "sha256": "738f685f667e7d33ac31f93b336a86bbc4d6e62b117bdeacf9a06a7a53200225",
+    "chapters": 100,
+    "indexedSections": 3048
+  },
+  "dictionary": {
+    "file": "ml.db.gz",
+    "sizeBytes": 5408360,
+    "sha256": "0af77529dbd431f084317e8aaeafbb34d2b155bafd37165e3e1a26e36a52b800",
+    "uncompressedBytes": 23564288,
+    "entryCount": 36490,
+    "prefixCount": 2360
+  }
+}

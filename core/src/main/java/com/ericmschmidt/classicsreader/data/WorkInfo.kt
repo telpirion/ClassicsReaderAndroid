@@ -51,6 +51,7 @@ data class WorkInfo(
     val format: ContentFormat = ContentFormat.XML,
     val epubAsset: String = "",
     val englishEpubAsset: String = "",
+    val isBundled: Boolean = true,
 ) {
 
 

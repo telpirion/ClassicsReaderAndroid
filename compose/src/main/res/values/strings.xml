@@ -37,4 +37,21 @@
     <string name="grammar_section_hint">Jump to §…</string>
     <string name="grammar_section_go">Go</string>
     <string name="grammar_section_not_found">Section not found</string>
+    <string name="action_read">Read</string>
+    <string name="action_download">Download</string>
+    <string name="action_download_with_size">Download (%1$s)</string>
+    <string name="action_update">Update</string>
+    <string name="action_update_with_size">Update (%1$s)</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_delete_local">Delete local copy</string>
+    <string name="action_retry_download">Retry download</string>
+    <string name="action_refresh_catalog">Refresh catalog</string>
+    <string name="download_in_progress">Downloading…</string>
+    <string name="download_progress_pct">Downloading %1$d%%…</string>
+    <string name="badge_download">Download</string>
+    <string name="badge_downloading">Downloading…</string>
+    <string name="badge_downloaded">Downloaded</string>
+    <string name="badge_update">Update</string>
+    <string name="badge_failed">Retry</string>
+    <string name="reader_book_not_downloaded">This book is not downloaded on this device. Open it from the Library to download.</string>
 </resources>

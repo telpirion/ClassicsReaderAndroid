@@ -14,7 +14,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import com.ericmschmidt.classicsreader.data.Library
+import com.ericmschmidt.classicsreader.data.WorkInfo
 import com.ericmschmidt.classicsreader.data.placeholders.PseudoLibrary
+import com.ericmschmidt.classicsreader.reader.BookDownloadState
 import com.telpirion.compose.navigation.LibraryTab
 import com.telpirion.compose.ui.DevicePreviews
 import com.telpirion.compose.ui.components.ListDetailPane
@@ -26,6 +28,11 @@ fun LibraryScreen(
     modifier: Modifier = Modifier,
     initialTab: LibraryTab = LibraryTab.Library,
     library: Library? = null,
+    catalogWorks: List<WorkInfo>? = null,
+    downloadStates: Map<String, BookDownloadState> = emptyMap(),
+    onDownloadWork: (String) -> Unit = {},
+    onCancelDownload: (String) -> Unit = {},
+    onDeleteDownload: (String) -> Unit = {},
 ) {
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
     val tabs = LibraryTab.entries
@@ -45,6 +52,11 @@ fun LibraryScreen(
                 isTranslation = selectedTab == LibraryTab.Translations,
                 onOpenWork = onOpenWork,
                 library = library,
+                catalogWorks = catalogWorks,
+                downloadStates = downloadStates,
+                onDownloadWork = onDownloadWork,
+                onCancelDownload = onCancelDownload,
+                onDeleteDownload = onDeleteDownload,
                 modifier = Modifier.weight(1f),
             )
         }

@@ -19,6 +19,8 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.telpirion.compose.MainActivity
+import com.telpirion.compose.ui.components.DETAILS_DOWNLOAD_BUTTON_TAG
+import com.telpirion.compose.ui.components.DETAILS_READ_BUTTON_TAG
 import com.telpirion.compose.ui.components.SUPPORTING_PANE_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_BROWSE_LIST_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_ENTRY_CONTENT_TAG
@@ -308,5 +310,30 @@ class GoldenPathCujTest {
 
         composeTestRule.onAllNodesWithText("Recent").onFirst().assertIsDisplayed()
         composeTestRule.onAllNodesWithText("Settings").onFirst().assertIsDisplayed()
+    }
+
+    @Test
+    fun cuj_remoteBookShowsDownloadButtonAndBundledLivyShowsRead() {
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNode(hasText("Carmina", substring = true)).isDisplayed()
+        }
+        composeTestRule.onAllNodesWithText("Carmina", substring = true).onFirst().performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithTag(DETAILS_DOWNLOAD_BUTTON_TAG).isDisplayed()
+        }
+        composeTestRule.onNodeWithTag(DETAILS_DOWNLOAD_BUTTON_TAG)
+            .assertTextContains("Download", substring = true)
+        assertTrue(
+            composeTestRule.onAllNodesWithText("Read").fetchSemanticsNodes().isEmpty(),
+        )
+
+        composeTestRule.onNodeWithContentDescription("Close").performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNode(hasText("Ab Urbe Condita", substring = true)).isDisplayed()
+        }
+        composeTestRule.onAllNodesWithText("Ab Urbe Condita", substring = true).onFirst().performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithTag(DETAILS_READ_BUTTON_TAG).isDisplayed()
+        }
     }
 }

@@ -19,17 +19,14 @@ class GreekReaderLibrary: Library() {
      * Gets the collection of works for legacy XML readers (`:views`).
      */
     override fun getCollection(): ArrayList<WorkInfo> = ArrayList(
-        buildCatalogWorks().map { work ->
-            val raw = legacyRawLocations(work.id)
-            if (raw != null) {
-                work.copy(
-                    location = raw.first,
-                    englishLocation = raw.second,
-                    format = WorkInfo.ContentFormat.XML,
-                )
-            } else {
-                work
-            }
+        buildCatalogWorks().mapNotNull { work ->
+            val raw = legacyRawLocations(work.id) ?: return@mapNotNull null
+            work.copy(
+                location = raw.first,
+                englishLocation = raw.second,
+                format = WorkInfo.ContentFormat.XML,
+                isBundled = true,
+            )
         },
     )
 
@@ -219,6 +216,38 @@ class GreekReaderLibrary: Library() {
                     TOCEntry("Olympic Oration", 32, 0),
                     TOCEntry("Against The Subversion of the Ancestral Constitution", 33, 0)
                 )),
+            WorkInfo(
+                id = "Herodotus",
+                title = "Histories",
+                author = "Herodotus",
+                editor = "A. D. Godley",
+                translator = "A. D. Godley",
+                englishTitle = "The Histories",
+                englishAuthor = "Herodotus",
+                epubAsset = "",
+                englishEpubAsset = "",
+                format = WorkInfo.ContentFormat.EPUB,
+                isBundled = false,
+                workType = WorkInfo.WorkType.PROSE,
+                image = com.ericmschmidt.classicsreader.R.drawable.work_default_1,
+                description = herodotusDescription,
+            ),
+            WorkInfo(
+                id = "PlatoRep",
+                title = "Republic",
+                author = "Plato",
+                editor = "John Burnet",
+                translator = "Paul Shorey",
+                englishTitle = "The Republic",
+                englishAuthor = "Plato",
+                epubAsset = "",
+                englishEpubAsset = "",
+                format = WorkInfo.ContentFormat.EPUB,
+                isBundled = false,
+                workType = WorkInfo.WorkType.PROSE,
+                image = com.ericmschmidt.classicsreader.R.drawable.work_default_2,
+                description = platoRepublicDescription,
+            ),
         )
 
 
@@ -243,6 +272,11 @@ class GreekReaderLibrary: Library() {
     }
 
     override fun getDictionaryAssetName(): String = "ml.db.gz"
+
+    override fun getCatalogAssetName(): String = "catalog.json"
+
+    override fun getRemoteCatalogUrl(): String =
+        "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/greek-catalog.json"
 
     override fun getEpubGrammar(): WorkInfo = WorkInfo(
         id = "grammar",

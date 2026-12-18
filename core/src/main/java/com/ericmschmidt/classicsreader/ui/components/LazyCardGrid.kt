@@ -32,6 +32,7 @@ fun PrettyCardLazyVerticalGrid(
     isTranslation: Boolean = false,
     onCardClick : (WorkInfo) -> Unit = {},
     works: Array<WorkInfo> = library.getCatalogWorks().toTypedArray(),
+    badgeForWork: (WorkInfo) -> String? = { null },
 ) {
     LazyVerticalGrid(
         modifier = modifier.padding(8.dp),
@@ -48,7 +49,9 @@ fun PrettyCardLazyVerticalGrid(
                 workInfo = it,
                 isSelected = selectedWork?.id == it.id,
                 onCardClick = onCardClick,
-                isTranslation = isTranslation)
+                isTranslation = isTranslation,
+                badgeText = badgeForWork(it),
+            )
         }
     }
 }

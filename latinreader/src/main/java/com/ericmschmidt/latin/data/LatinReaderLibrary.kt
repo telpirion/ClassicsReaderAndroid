@@ -28,6 +28,7 @@ class LatinReaderLibrary : Library() {
                     location = raw.first,
                     englishLocation = raw.second,
                     format = WorkInfo.ContentFormat.XML,
+                    isBundled = true,
                 )
             } else {
                 work
@@ -72,9 +73,10 @@ class LatinReaderLibrary : Library() {
             author = "Q. Horatius Flaccus",
             englishTitle = "The Odes and Carmen Saeculare of Horace",
             englishAuthor = "Horace",
-            epubAsset = "books/Horace_la.epub",
-            englishEpubAsset = "books/Horace_en.epub",
+            epubAsset = "",
+            englishEpubAsset = "",
             format = WorkInfo.ContentFormat.EPUB,
+            isBundled = false,
             workType = WorkInfo.WorkType.POEM,
             tocEntries = arrayListOf(
                 TOCEntry("Book 1", 0, 0),
@@ -143,9 +145,10 @@ class LatinReaderLibrary : Library() {
             author = "G. Petronius Arbiter",
             englishTitle = "Satyricon, Fragmenta, and Poems",
             englishAuthor = "Petronius",
-            epubAsset = "books/Petronius_la.epub",
-            englishEpubAsset = "books/Petronius_en.epub",
+            epubAsset = "",
+            englishEpubAsset = "",
             format = WorkInfo.ContentFormat.EPUB,
+            isBundled = false,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Satyricon", 0, 0),
@@ -161,9 +164,10 @@ class LatinReaderLibrary : Library() {
             author = "C. Sallusti Crispi",
             englishTitle = "The Jugurthine War",
             englishAuthor = "Sallust",
-            epubAsset = "books/SalJug_la.epub",
-            englishEpubAsset = "books/SalJug_en.epub",
+            epubAsset = "",
+            englishEpubAsset = "",
             format = WorkInfo.ContentFormat.EPUB,
+            isBundled = false,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Chapter 1", 0, 0),
@@ -290,9 +294,10 @@ class LatinReaderLibrary : Library() {
             author = "L. Annaeus Seneca",
             englishTitle = "Apocolocyntosis",
             englishAuthor = "Seneca",
-            epubAsset = "books/SenApoc_la.epub",
-            englishEpubAsset = "books/SenApoc_en.epub",
+            epubAsset = "",
+            englishEpubAsset = "",
             format = WorkInfo.ContentFormat.EPUB,
+            isBundled = false,
             workType = WorkInfo.WorkType.PROSE,
             tocEntries = arrayListOf(
                 TOCEntry("Section 1", 0, 0),
@@ -385,6 +390,11 @@ class LatinReaderLibrary : Library() {
     override fun getDictionaryEntryResource(): Int = R.raw.dictionary_entries
 
     override fun getDictionaryAssetName(): String = "lewis.db.gz"
+
+    override fun getCatalogAssetName(): String = "catalog.json"
+
+    override fun getRemoteCatalogUrl(): String =
+        "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/latin-catalog.json"
 
     override fun getEpubGrammar(): WorkInfo = WorkInfo(
         id = "grammar",
