@@ -54,4 +54,22 @@
     <string name="badge_update">Update</string>
     <string name="badge_failed">Retry</string>
     <string name="reader_book_not_downloaded">This book is not downloaded on this device. Open it from the Library to download.</string>
+    <string name="cd_reading_progress_slider">Reading progress</string>
+    <string name="pref_use_wavy_progress_slider">Wavy progress slider</string>
+    <string name="pref_use_wavy_progress_slider_summary_on">Using wavy progress slider on the reading page. Turn off for previous/next arrows.</string>
+    <string name="pref_use_wavy_progress_slider_summary_off">Using previous/next arrows on the reading page. Turn on for wavy progress slider.</string>
+    <string name="reader_action_add_note">Add note</string>
+    <string name="screen_notes">Notes</string>
+    <string name="notes_add">Add note</string>
+    <string name="notes_edit">Edit note</string>
+    <string name="notes_delete">Delete</string>
+    <string name="notes_save">Save</string>
+    <string name="notes_excerpt_label">Passage / quote (optional)</string>
+    <string name="notes_body_label">Note</string>
+    <string name="notes_body_placeholder">Write your thoughts, translation notes, or grammar observations…</string>
+    <string name="notes_empty_book">No notes for this text yet. Tap “Add note” or select text while reading to save a note.</string>
+    <string name="cd_page_has_notes">Notes on this page (%1$d)</string>
+    <string name="notes_section_this_page">On this page</string>
+    <string name="notes_section_other_pages">Other pages</string>
+    <string name="notes_jump_to_page">Go to page</string>
 </resources>

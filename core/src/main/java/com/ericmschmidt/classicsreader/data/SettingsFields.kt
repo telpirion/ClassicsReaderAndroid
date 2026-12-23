@@ -8,6 +8,8 @@ object SettingsFields {
     const val POEM_LINES_DEFAULT = "5"
     const val SHOW_PAGE_CONTROLS = "showPageControls"
     const val SHOW_PAGE_CONTROLS_DEFAULT = true
+    const val USE_WAVY_PROGRESS_SLIDER = "useWavyProgressSlider"
+    const val USE_WAVY_PROGRESS_SLIDER_DEFAULT = true
     const val DISPLAY_TYPE = "displayType"
     const val DISPLAY_TYPE_DEFAULT = "List"
 }
@@ -19,5 +21,7 @@ const val POEM_LINES = "poemLines"
 const val POEM_LINES_DEFAULT = "5"
 const val SHOW_PAGE_CONTROLS = "showPageControls"
 const val SHOW_PAGE_CONTROLS_DEFAULT = true
+const val USE_WAVY_PROGRESS_SLIDER = "useWavyProgressSlider"
+const val USE_WAVY_PROGRESS_SLIDER_DEFAULT = true
 const val DISPLAY_TYPE = "displayType"
 const val DISPLAY_TYPE_DEFAULT = "List"

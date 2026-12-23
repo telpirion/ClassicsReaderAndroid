@@ -204,4 +204,15 @@ object ReaderFormatting {
         }
         return parts.joinToString(" · ")
     }
+
+    fun formatProgressionPreview(progression: Double, totalPositions: Int): String {
+        val clamped = progression.coerceIn(0.0, 1.0)
+        val pct = (clamped * 100.0).toInt()
+        return if (totalPositions > 0) {
+            val page = ((totalPositions - 1) * clamped).toInt().coerceIn(0, totalPositions - 1) + 1
+            "Page $page of $totalPositions · $pct%"
+        } else {
+            "$pct%"
+        }
+    }
 }

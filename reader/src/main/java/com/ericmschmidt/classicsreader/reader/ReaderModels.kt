@@ -50,9 +50,10 @@ data class ReaderDisplayPreferences(
 
 /** Resolved jump target inside a publication (href filename + optional anchor or progression). */
 data class CompanionTarget(
-    val chapterFilename: String,
+    val chapterFilename: String = "",
     val anchorId: String? = null,
     val progression: Double? = null,
+    val position: Int? = null,
 )
 
 /** Engine-agnostic navigation contract exposed by the active reader view (KMP-ready for Phase 9). */
@@ -61,6 +62,8 @@ interface ReaderController {
     fun goBackward(animated: Boolean = true): Boolean
     fun goToHref(href: String, animated: Boolean = false): Boolean
     fun goToAnchor(chapterFilename: String, anchorId: String?, progression: Double? = null): Boolean
+    fun goToPosition(position: Int, animated: Boolean = false): Boolean
+    fun goToTotalProgression(progression: Double, animated: Boolean = false): Boolean
     suspend fun firstVisibleAnchorId(): String?
 }
 

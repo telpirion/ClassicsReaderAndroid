@@ -8,7 +8,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "com.ericmschmidt.classicsreader.greek.compose"
+        applicationId = "com.ericmschmidt.greekreader"
         minSdk = 24
         targetSdk = 37
         versionCode = 4

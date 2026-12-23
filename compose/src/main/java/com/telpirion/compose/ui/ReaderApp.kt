@@ -1,5 +1,6 @@
 package com.telpirion.compose.ui
 
+import android.app.Application
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -39,6 +40,7 @@ import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
 import com.ericmschmidt.classicsreader.dictionary.DictionaryUiState
 import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
+import com.ericmschmidt.classicsreader.reader.NotesViewModel
 import com.telpirion.compose.downloads.CatalogViewModel
 import com.telpirion.compose.navigation.LibraryRoute
 import com.telpirion.compose.navigation.Navigator
@@ -94,6 +96,11 @@ fun ReaderApp(
     val downloadStates by catalogViewModel.downloadStates.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    val notesViewModel: NotesViewModel = viewModel(
+        factory = remember(context) {
+            NotesViewModel.factory(context.applicationContext as Application)
+        },
+    )
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
     val preferencesFlow = remember(preferencesDataStore) { preferencesDataStore.preferencesFlow() }
     val preferences by preferencesFlow.collectAsState(initial = PreferencesState())
@@ -128,6 +135,7 @@ fun ReaderApp(
                 selectedReferenceTab = selectedReferenceTab,
                 onSelectReferenceTab = { selectedReferenceTab = it },
                 dictionaryViewModel = dictionaryViewModel,
+                notesViewModel = notesViewModel,
                 catalogWorks = catalogWorks,
                 downloadStates = downloadStates,
                 onDownloadWork = catalogViewModel::download,

@@ -14,6 +14,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import com.ericmschmidt.classicsreader.MyApplication
 import com.ericmschmidt.classicsreader.data.Library
@@ -28,6 +29,8 @@ import com.telpirion.compose.R
 import com.telpirion.compose.ui.DevicePreviews
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
+
+const val LIBRARY_WORK_LIST_TAG = "LibraryWorkList"
 
 @DevicePreviews
 @Composable
@@ -128,7 +131,7 @@ fun ListDetailPane(
                 if (displayTypeValue == "Grid") {
                     PrettyCardLazyVerticalGrid(
                         library = resolvedLibrary,
-                        modifier = modifier,
+                        modifier = modifier.testTag(LIBRARY_WORK_LIST_TAG),
                         selectedWork = selectedWork,
                         onCardClick = onItemClick,
                         isTranslation = isTranslation,
@@ -138,7 +141,7 @@ fun ListDetailPane(
                 } else {
                     PrettyCardLazyList(
                         library = resolvedLibrary,
-                        modifier = modifier,
+                        modifier = modifier.testTag(LIBRARY_WORK_LIST_TAG),
                         selectedWork = selectedWork,
                         onRowClick = onItemClick,
                         isTranslation = isTranslation,

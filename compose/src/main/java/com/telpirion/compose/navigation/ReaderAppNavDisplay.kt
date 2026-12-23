@@ -11,6 +11,7 @@ import com.ericmschmidt.classicsreader.data.WorkInfo
 import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
 import com.ericmschmidt.classicsreader.info.HelpInfoScreen
 import com.ericmschmidt.classicsreader.reader.BookDownloadState
+import com.ericmschmidt.classicsreader.reader.NotesViewModel
 import com.telpirion.compose.R
 import com.telpirion.compose.ui.components.TopBarAction
 import com.telpirion.compose.ui.screens.EpubReaderScreen
@@ -26,6 +27,7 @@ fun ReaderAppNavDisplay(
     selectedReferenceTab: ReferenceTab,
     onSelectReferenceTab: (ReferenceTab) -> Unit,
     dictionaryViewModel: DictionaryViewModel,
+    notesViewModel: NotesViewModel,
     catalogWorks: List<WorkInfo>,
     downloadStates: Map<String, BookDownloadState>,
     onDownloadWork: (String) -> Unit,
@@ -57,6 +59,7 @@ fun ReaderAppNavDisplay(
                 workId = recentWorkId,
                 isTranslation = false,
                 catalogWorks = catalogWorks,
+                notesViewModel = notesViewModel,
                 onLookupWord = onLookupWord,
                 setTopBarActions = setTopBarActions,
             )
@@ -67,6 +70,7 @@ fun ReaderAppNavDisplay(
                 workId = route.workId,
                 isTranslation = route.isTranslation,
                 catalogWorks = catalogWorks,
+                notesViewModel = notesViewModel,
                 onLookupWord = onLookupWord,
                 setTopBarActions = setTopBarActions,
             )
@@ -77,6 +81,7 @@ fun ReaderAppNavDisplay(
                 selectedTab = selectedReferenceTab,
                 onSelectTab = onSelectReferenceTab,
                 dictionaryViewModel = dictionaryViewModel,
+                notesViewModel = notesViewModel,
                 onLookupWord = onLookupWord,
                 setTopBarActions = setTopBarActions,
             )

@@ -54,6 +54,7 @@ import java.lang.ref.WeakReference
 internal const val EPUB_FRAGMENT_TAG_PREFIX = "epub_nav_"
 private const val MENU_ID_LOOKUP = 0x524501
 private const val MENU_ID_COPY = 0x524502
+private const val MENU_ID_ADD_NOTE = 0x524503
 
 /** Readium-backed [ReaderController] coordinating navigation with an attached [EpubNavigatorFragment]. */
 class ReadiumNavigatorController(
@@ -61,6 +62,7 @@ class ReadiumNavigatorController(
 ) : ReaderController {
 
     private var fragmentRef: WeakReference<EpubNavigatorFragment>? = null
+    private var isContentReady = false
     private var pendingJump: ((EpubNavigatorFragment) -> Unit)? = null
     private var pendingPreferences: EpubPreferences? = null
 
@@ -69,10 +71,16 @@ class ReadiumNavigatorController(
 
     internal fun attach(navigatorFragment: EpubNavigatorFragment) {
         fragmentRef = WeakReference(navigatorFragment)
+        isContentReady = false
         pendingPreferences?.let { prefs ->
             pendingPreferences = null
             runCatching { navigatorFragment.submitPreferences(prefs) }
         }
+    }
+
+    internal fun markContentReady(navigatorFragment: EpubNavigatorFragment) {
+        if (fragmentRef?.get() !== navigatorFragment) return
+        isContentReady = true
         pendingJump?.let { action ->
             pendingJump = null
             runCatching { action(navigatorFragment) }
@@ -82,6 +90,7 @@ class ReadiumNavigatorController(
     internal fun detach(navigatorFragment: EpubNavigatorFragment) {
         if (fragmentRef?.get() === navigatorFragment) {
             fragmentRef = null
+            isContentReady = false
         }
     }
 
@@ -113,6 +122,16 @@ class ReadiumNavigatorController(
         return dispatchJump { it.go(locator, animated = false) }
     }
 
+    override fun goToPosition(position: Int, animated: Boolean): Boolean {
+        val locator = opened.locatorForPosition(position) ?: return false
+        return dispatchJump { it.go(locator, animated = animated) }
+    }
+
+    override fun goToTotalProgression(progression: Double, animated: Boolean): Boolean {
+        val locator = opened.locatorForTotalProgression(progression) ?: return false
+        return dispatchJump { it.go(locator, animated = animated) }
+    }
+
     override suspend fun firstVisibleAnchorId(): String? {
         val current = fragment ?: return null
         val locator = runCatching { current.firstVisibleElementLocator() }.getOrNull() ?: return null
@@ -122,7 +141,7 @@ class ReadiumNavigatorController(
 
     private fun dispatchJump(action: (EpubNavigatorFragment) -> Unit): Boolean {
         val current = fragment
-        return if (current != null) {
+        return if (current != null && isContentReady) {
             pendingJump = null
             runCatching { action(current) }.isSuccess
         } else {
@@ -208,6 +227,8 @@ fun ReadiumNavigatorHost(
     modifier: Modifier = Modifier,
     initialTarget: CompanionTarget? = null,
     onLookupSelection: ((String) -> Unit)? = null,
+    onAddNoteSelection: ((String) -> Unit)? = null,
+    onContentReady: () -> Unit = {},
 ) {
     if (LocalInspectionMode.current) {
         Box(modifier = modifier)
@@ -217,11 +238,14 @@ fun ReadiumNavigatorHost(
     val context = LocalContext.current
     val activity = remember(context) { context.findFragmentActivity() }
     val lookupLabel = stringResource(R.string.reader_action_lookup)
+    val addNoteLabel = stringResource(R.string.reader_action_add_note)
     val containerId = remember(opened, fragmentTag) { View.generateViewId() }
     var containerView by remember(opened, fragmentTag) { mutableStateOf<FragmentContainerView?>(null) }
 
     val latestOnLocationChanged by rememberUpdatedState(onLocationChanged)
     val latestOnLookupSelection by rememberUpdatedState(onLookupSelection)
+    val latestOnAddNoteSelection by rememberUpdatedState(onAddNoteSelection)
+    val latestOnContentReady by rememberUpdatedState(onContentReady)
     val latestPreferences by rememberUpdatedState(preferences)
     val latestInitialLocation by rememberUpdatedState(initialLocation)
     val latestInitialTarget by rememberUpdatedState(initialTarget)
@@ -249,6 +273,7 @@ fun ReadiumNavigatorHost(
         var attached = false
         var mountedFragment: EpubNavigatorFragment? = null
         var locatorJobActive = false
+        var contentReadyReported = false
 
         val lifecycleCallbacks = object : FragmentManager.FragmentLifecycleCallbacks() {
             override fun onFragmentViewCreated(
@@ -259,18 +284,23 @@ fun ReadiumNavigatorHost(
             ) {
                 if (f !== mountedFragment || disposed) return
                 val nav = f as EpubNavigatorFragment
+                controller.attach(nav)
                 if (!locatorJobActive) {
                     locatorJobActive = true
                     nav.addInputListener(DirectionalNavigationAdapter(nav))
                     nav.viewLifecycleOwner.lifecycleScope.launch {
                         nav.currentLocator.collect { locator ->
                             if (!disposed) {
+                                if (!contentReadyReported) {
+                                    contentReadyReported = true
+                                    controller.markContentReady(nav)
+                                    latestOnContentReady()
+                                }
                                 latestOnLocationChanged(locator.toReaderLocation())
                             }
                         }
                     }
                 }
-                controller.attach(nav)
             }
 
             override fun onFragmentViewDestroyed(fragmentManager: FragmentManager, f: Fragment) {
@@ -286,12 +316,16 @@ fun ReadiumNavigatorHost(
             if (disposed || attached || fm.isDestroyed || !hostContainer.isAttachedToWindow) return
             attached = true
             var fragmentHolder: EpubNavigatorFragment? = null
-            val actionModeCallback = if (latestOnLookupSelection != null) {
+            val actionModeCallback = if (latestOnLookupSelection != null || latestOnAddNoteSelection != null) {
                 buildSelectionActionModeCallback(
                     context = activity,
                     lookupLabel = lookupLabel,
+                    addNoteLabel = addNoteLabel,
+                    showLookup = latestOnLookupSelection != null,
+                    showAddNote = latestOnAddNoteSelection != null,
                     fragmentProvider = { fragmentHolder },
                     onLookup = { word -> latestOnLookupSelection?.invoke(word) },
+                    onAddNote = { excerpt -> latestOnAddNoteSelection?.invoke(excerpt) },
                 )
             } else {
                 null
@@ -362,16 +396,24 @@ fun ReadiumNavigatorHost(
 private fun buildSelectionActionModeCallback(
     context: Context,
     lookupLabel: String,
+    addNoteLabel: String,
+    showLookup: Boolean,
+    showAddNote: Boolean,
     fragmentProvider: () -> EpubNavigatorFragment?,
     onLookup: (String) -> Unit,
+    onAddNote: (String) -> Unit,
 ): ActionMode.Callback = object : ActionMode.Callback {
     override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
-        if (menu.findItem(MENU_ID_LOOKUP) == null) {
+        if (showLookup && menu.findItem(MENU_ID_LOOKUP) == null) {
             menu.add(Menu.NONE, MENU_ID_LOOKUP, 0, lookupLabel)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
+        if (showAddNote && menu.findItem(MENU_ID_ADD_NOTE) == null) {
+            menu.add(Menu.NONE, MENU_ID_ADD_NOTE, 1, addNoteLabel)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+        }
         if (menu.findItem(android.R.id.copy) == null && menu.findItem(MENU_ID_COPY) == null) {
-            menu.add(Menu.NONE, MENU_ID_COPY, 1, android.R.string.copy)
+            menu.add(Menu.NONE, MENU_ID_COPY, 2, android.R.string.copy)
                 .setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
         }
         return true
@@ -389,6 +431,17 @@ private fun buildSelectionActionModeCallback(
                     nav.clearSelection()
                     mode.finish()
                     if (word.isNotEmpty()) onLookup(word)
+                }
+                true
+            }
+
+            MENU_ID_ADD_NOTE -> {
+                nav.viewLifecycleOwner.lifecycleScope.launch {
+                    val selected = runCatching { nav.currentSelection()?.locator?.text?.highlight }.getOrNull()
+                    val excerpt = selected?.trim().orEmpty()
+                    nav.clearSelection()
+                    mode.finish()
+                    if (excerpt.isNotEmpty()) onAddNote(excerpt)
                 }
                 true
             }

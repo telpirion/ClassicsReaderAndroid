@@ -163,5 +163,9 @@ class ReaderHelpersTest {
             ),
         )
         assertEquals("", ReaderFormatting.formatPosition(null, 10))
+        assertEquals("Page 1 of 100 · 0%", ReaderFormatting.formatProgressionPreview(0.0, 100))
+        assertEquals("Page 50 of 100 · 50%", ReaderFormatting.formatProgressionPreview(0.5, 100))
+        assertEquals("Page 100 of 100 · 100%", ReaderFormatting.formatProgressionPreview(1.0, 100))
+        assertEquals("42%", ReaderFormatting.formatProgressionPreview(0.42, 0))
     }
 }

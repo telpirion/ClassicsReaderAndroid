@@ -19,19 +19,23 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.ericmschmidt.classicsreader.data.PreferencesDataStore
 import com.ericmschmidt.classicsreader.data.PreferencesState
+import com.telpirion.compose.R
 import com.telpirion.compose.ui.DevicePreviews
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import com.ericmschmidt.classicsreader.R as CoreResources
+
+const val SETTING_WAVY_SLIDER_TAG = "SettingWavyProgressSlider"
 
 /**
  * The main composable for the settings screen, which displays a list of preferences.
@@ -44,6 +48,7 @@ import com.ericmschmidt.classicsreader.R as CoreResources
 fun SettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val preferencesDataStore = remember(context) { PreferencesDataStore(context) }
+    val scope = rememberCoroutineScope()
 
     val preferences = preferencesDataStore.preferencesFlow().collectAsState(
         initial = PreferencesState()
@@ -60,6 +65,7 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
     val textSize = preferences.textSize
     val poemLines = preferences.poemLines
     val showPageControls = preferences.showPageControls
+    val useWavyProgressSlider = preferences.useWavyProgressSlider
     val displayType = preferences.displayType
 
     LazyColumn(
@@ -82,10 +88,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 summary = stringResource(CoreResources.string.pref_text_size_summary),
                 currentValue = textSize.toString(),
                 options = textSizeOptions.toList(),
-                onValueChange = {
-                    runBlocking {
-                        launch { preferencesDataStore.updateTextSize(it.toInt()) }
-                    }
+                onValueChange = { value ->
+                    scope.launch { preferencesDataStore.updateTextSize(value.toInt()) }
                 }
             )
         }
@@ -96,10 +100,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 summary = stringResource(CoreResources.string.pref_poem_lines_summary),
                 currentValue = poemLines.toString(),
                 options = poemLinesOptions.toList(),
-                onValueChange = {
-                    runBlocking {
-                        launch { preferencesDataStore.updatePoemLines(it.toInt()) }
-                    }
+                onValueChange = { value ->
+                    scope.launch { preferencesDataStore.updatePoemLines(value.toInt()) }
                 }
             )
         }
@@ -109,11 +111,25 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 title = stringResource(CoreResources.string.pref_show_page_controls),
                 summary = stringResource(CoreResources.string.pref_show_page_controls_summary),
                 isChecked = showPageControls,
-                onCheckedChange = {
-                    runBlocking {
-                        launch { preferencesDataStore.updateShowPageControls(it) }
-                    }
+                onCheckedChange = { checked ->
+                    scope.launch { preferencesDataStore.updateShowPageControls(checked) }
                 }
+            )
+        }
+
+        item {
+            SettingsSwitchPreference(
+                title = stringResource(R.string.pref_use_wavy_progress_slider),
+                summary = if (useWavyProgressSlider) {
+                    stringResource(R.string.pref_use_wavy_progress_slider_summary_on)
+                } else {
+                    stringResource(R.string.pref_use_wavy_progress_slider_summary_off)
+                },
+                isChecked = useWavyProgressSlider,
+                onCheckedChange = { checked ->
+                    scope.launch { preferencesDataStore.updateUseWavyProgressSlider(checked) }
+                },
+                modifier = Modifier.testTag(SETTING_WAVY_SLIDER_TAG),
             )
         }
 
@@ -123,10 +139,8 @@ fun SettingsScreen(modifier: Modifier = Modifier) {
                 summary = stringResource(CoreResources.string.action_display_description),
                 currentValue = displayType,
                 options = displayTypeOptions,
-                onValueChange = {
-                    runBlocking {
-                        launch { preferencesDataStore.updateDisplayType(it) }
-                    }
+                onValueChange = { value ->
+                    scope.launch { preferencesDataStore.updateDisplayType(value) }
                 }
             )
         }
@@ -211,10 +225,11 @@ private fun SettingsSwitchPreference(
     title: String,
     summary: String,
     isChecked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Row(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable { onCheckedChange(!isChecked) }
             .padding(vertical = 8.dp),

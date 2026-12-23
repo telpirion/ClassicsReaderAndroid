@@ -8,8 +8,10 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.readium.r2.shared.publication.Link
+import org.readium.r2.shared.publication.Locator
 import org.readium.r2.shared.publication.Publication
 import org.readium.r2.shared.publication.services.positions
+import kotlin.math.roundToInt
 import org.readium.r2.shared.util.asset.AssetRetriever
 import org.readium.r2.shared.util.getOrElse
 import org.readium.r2.shared.util.http.DefaultHttpClient
@@ -22,9 +24,10 @@ import java.util.zip.ZipFile
 /** Readium-backed [OpenedPublication] retaining the underlying [Publication] for [EpubNavigatorFragment]. */
 class ReadiumOpenedPublication(
     val publication: Publication,
-    override val totalPositions: Int,
+    val positions: List<Locator>,
     override val sections: Map<String, String>,
 ) : OpenedPublication {
+    override val totalPositions: Int = positions.size
     override val title: String = publication.metadata.title ?: ""
     override val author: String = publication.metadata.authors.joinToString(", ") { it.name }
     override val chapterFilenames: List<String> =
@@ -37,6 +40,30 @@ class ReadiumOpenedPublication(
         return publication.readingOrder.firstOrNull {
             it.href.toString().substringBefore('#').substringAfterLast('/') == target
         }
+    }
+
+    fun locatorForPosition(position: Int): Locator? {
+        if (positions.isEmpty()) return null
+        val index = (position - 1).coerceIn(0, positions.lastIndex)
+        return positions[index]
+    }
+
+    fun locatorForTotalProgression(progression: Double): Locator? {
+        val clamped = progression.coerceIn(0.0, 1.0)
+        if (positions.isNotEmpty()) {
+            val index = (positions.lastIndex * clamped).roundToInt().coerceIn(0, positions.lastIndex)
+            return positions[index]
+        }
+        val order = publication.readingOrder
+        if (order.isEmpty()) return null
+        val scaled = clamped * order.size
+        val chapterIdx = scaled.toInt().coerceIn(0, order.lastIndex)
+        val chapterProg = (scaled - chapterIdx).coerceIn(0.0, 1.0)
+        return publication.locatorFromLink(order[chapterIdx])?.copyWithLocations(
+            progression = chapterProg,
+            position = null,
+            totalProgression = null,
+        )
     }
 
     override fun close() {
@@ -93,11 +120,11 @@ class ReadiumPublicationRepository(
                 asset.close()
                 throw IllegalStateException("Failed to open ${source.cacheKey}: ${error.message}")
             }
-            val totalPositions = runCatching { publication.positions().size }.getOrDefault(0)
+            val positions = runCatching { publication.positions() }.getOrDefault(emptyList())
             val sections = if (loadSections) readSectionsJson(file) else emptyMap()
             ReadiumOpenedPublication(
                 publication = publication,
-                totalPositions = totalPositions,
+                positions = positions,
                 sections = sections,
             )
         }

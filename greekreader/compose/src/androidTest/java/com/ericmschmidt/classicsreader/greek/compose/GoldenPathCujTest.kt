@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +21,8 @@ import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import com.telpirion.compose.MainActivity
 import com.telpirion.compose.ui.components.DETAILS_DOWNLOAD_BUTTON_TAG
+import com.telpirion.compose.ui.components.LIBRARY_WORK_LIST_TAG
+import com.telpirion.compose.ui.components.READER_WAVY_SLIDER_TAG
 import com.telpirion.compose.ui.components.SUPPORTING_PANE_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_BROWSE_LIST_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_ENTRY_CONTENT_TAG
@@ -28,8 +31,10 @@ import com.telpirion.compose.ui.screens.DICTIONARY_TOC_BUTTON_TAG
 import com.telpirion.compose.ui.screens.DICTIONARY_TOC_LIST_TAG
 import com.telpirion.compose.ui.screens.GRAMMAR_SECTION_FIELD_TAG
 import com.telpirion.compose.ui.screens.GRAMMAR_SECTION_GO_TAG
+import com.telpirion.compose.ui.screens.READER_LOADING_DONUT_TAG
 import com.telpirion.compose.ui.screens.READER_POSITION_TAG
 import com.telpirion.compose.ui.screens.READING_SCREEN_TAG
+import com.telpirion.compose.ui.screens.SETTING_WAVY_SLIDER_TAG
 import com.telpirion.compose.ui.screens.VOCAB_CONTENT_TAG
 import com.telpirion.compose.ui.screens.VOCAB_HEADWORD_TAG
 import org.junit.Assert.assertEquals
@@ -184,7 +189,18 @@ class GoldenPathCujTest {
         }
         val firstPosition = readNodeText(READER_POSITION_TAG)
         assertTrue("Expected initial page label, got: $firstPosition", firstPosition.startsWith("Page "))
+        composeTestRule.onNodeWithTag(READER_WAVY_SLIDER_TAG).assertIsDisplayed()
 
+        composeTestRule.onAllNodesWithText("Settings").onFirst().performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithTag(SETTING_WAVY_SLIDER_TAG).isDisplayed()
+        }
+        composeTestRule.onNodeWithTag(SETTING_WAVY_SLIDER_TAG).performClick()
+
+        composeTestRule.onAllNodesWithText("Recent").onFirst().performClick()
+        composeTestRule.waitUntil(15_000) {
+            composeTestRule.onNodeWithContentDescription("Next page").isDisplayed()
+        }
         composeTestRule.onNodeWithContentDescription("Next page").performClick()
         composeTestRule.waitUntil(15_000) {
             val updated = readNodeText(READER_POSITION_TAG)
@@ -200,6 +216,12 @@ class GoldenPathCujTest {
             composeTestRule.onNodeWithTag(SUPPORTING_PANE_TAG).isDisplayed()
         }
         composeTestRule.onNodeWithTag(SUPPORTING_PANE_TAG).assertIsDisplayed()
+
+        composeTestRule.onAllNodesWithText("Settings").onFirst().performClick()
+        composeTestRule.waitUntil(5_000) {
+            composeTestRule.onNodeWithTag(SETTING_WAVY_SLIDER_TAG).isDisplayed()
+        }
+        composeTestRule.onNodeWithTag(SETTING_WAVY_SLIDER_TAG).performClick()
     }
 
     @Test
@@ -213,7 +235,8 @@ class GoldenPathCujTest {
         composeTestRule.waitUntil(20_000) {
             composeTestRule.onNodeWithTag(READING_SCREEN_TAG).isDisplayed() &&
                 composeTestRule.onNodeWithTag(GRAMMAR_SECTION_FIELD_TAG).isDisplayed() &&
-                composeTestRule.onAllNodesWithText("Page ", substring = true).fetchSemanticsNodes().isNotEmpty()
+                composeTestRule.onAllNodesWithText("Page ", substring = true).fetchSemanticsNodes().isNotEmpty() &&
+                composeTestRule.onAllNodesWithTag(READER_LOADING_DONUT_TAG).fetchSemanticsNodes().isEmpty()
         }
 
         val field = composeTestRule.onNodeWithTag(GRAMMAR_SECTION_FIELD_TAG)
@@ -286,8 +309,10 @@ class GoldenPathCujTest {
     @Test
     fun cuj_remoteHerodotusShowsDownloadButton() {
         composeTestRule.waitUntil(5_000) {
-            composeTestRule.onNode(hasText("Histories", substring = true)).isDisplayed()
+            composeTestRule.onNodeWithTag(LIBRARY_WORK_LIST_TAG).isDisplayed()
         }
+        composeTestRule.onNodeWithTag(LIBRARY_WORK_LIST_TAG)
+            .performScrollToNode(hasText("Histories", substring = true))
         composeTestRule.onAllNodesWithText("Histories", substring = true).onFirst().performClick()
         composeTestRule.waitUntil(5_000) {
             composeTestRule.onNodeWithTag(DETAILS_DOWNLOAD_BUTTON_TAG).isDisplayed()

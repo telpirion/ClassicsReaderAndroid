@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -30,7 +31,7 @@ class ReadingScreenTest {
 
     @Before
     fun setup() {
-        composeTestRule.waitUntil {
+        composeTestRule.waitUntil(5_000) {
             composeTestRule.onNode(
                 hasText("De Bello Gallico", substring = true, ignoreCase = true))
                 .isDisplayed()
@@ -39,17 +40,17 @@ class ReadingScreenTest {
         val actualCaesarItem = composeTestRule.onNode(hasText("De Bello Gallico", substring = true, ignoreCase = true))
         actualCaesarItem.performClick()
 
-        composeTestRule.waitUntil {
+        composeTestRule.waitUntil(5_000) {
             composeTestRule.onNodeWithText("Read").isDisplayed()
         }
         composeTestRule.onNodeWithText("Read").performClick()
 
-        composeTestRule.waitUntil {
+        composeTestRule.waitUntil(15_000) {
             composeTestRule.onNodeWithTag(READING_SCREEN_TAG).isDisplayed()
         }
     }
 
-    // This runs on a Pixel 9a phone in portrait
+    // This runs on a compact portrait phone
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     @RequiresDisplay(widthSizeClass = WidthSizeClass.Companion.WidthSizeClassEnum.COMPACT,
         heightSizeClass = HeightSizeClass.Companion.HeightSizeClassEnum.EXPANDED)
@@ -62,16 +63,16 @@ class ReadingScreenTest {
         val supportingPane = composeTestRule.onNodeWithTag(SUPPORTING_PANE_TAG)
         supportingPane.assertDoesNotExist()
 
-        readingSurface.performClick()
-        composeTestRule.waitUntil {
+        composeTestRule.onNodeWithContentDescription("More options").performClick()
+        composeTestRule.waitUntil(5_000) {
             composeTestRule
-                .onNode(hasText("Switch", substring = true, ignoreCase = true))
+                .onNodeWithText("Show English")
                 .isDisplayed()
         }
 
-        composeTestRule.onNode(hasText("Switch", substring = true, ignoreCase = true))
+        composeTestRule.onNodeWithText("Show English")
             .performClick()
-        composeTestRule.waitUntil {
+        composeTestRule.waitUntil(15_000) {
             composeTestRule
                 .onNodeWithTag(SUPPORTING_PANE_TAG).isDisplayed()
         }

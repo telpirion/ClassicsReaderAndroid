@@ -14,6 +14,7 @@ data class PreferencesState(
     val textSize: Int = SettingsFields.TEXT_SIZE_DEFAULT.toInt(),
     val poemLines: Int = SettingsFields.POEM_LINES_DEFAULT.toInt(),
     val showPageControls: Boolean = SettingsFields.SHOW_PAGE_CONTROLS_DEFAULT,
+    val useWavyProgressSlider: Boolean = SettingsFields.USE_WAVY_PROGRESS_SLIDER_DEFAULT,
     val displayType: String = SettingsFields.DISPLAY_TYPE_DEFAULT,
     val recentlyRead: String = SettingsFields.RECENTLY_READ,
 )
@@ -23,6 +24,7 @@ class PreferencesDataStore(val context: Context) {
         val TEXT_SIZE = intPreferencesKey(SettingsFields.TEXT_SIZE)
         val POEM_LINES = intPreferencesKey(SettingsFields.POEM_LINES)
         val SHOW_PAGE_CONTROLS = booleanPreferencesKey(SettingsFields.SHOW_PAGE_CONTROLS)
+        val USE_WAVY_PROGRESS_SLIDER = booleanPreferencesKey(SettingsFields.USE_WAVY_PROGRESS_SLIDER)
         val DISPLAY_TYPE = stringPreferencesKey(SettingsFields.DISPLAY_TYPE)
         val RECENTLY_READ = stringPreferencesKey(SettingsFields.RECENTLY_READ)
     }
@@ -32,6 +34,7 @@ class PreferencesDataStore(val context: Context) {
             textSize = preferences[PreferencesKeys.TEXT_SIZE] ?: SettingsFields.TEXT_SIZE_DEFAULT.toInt(),
             poemLines = preferences[PreferencesKeys.POEM_LINES] ?: SettingsFields.POEM_LINES_DEFAULT.toInt(),
             showPageControls = preferences[PreferencesKeys.SHOW_PAGE_CONTROLS] ?: SettingsFields.SHOW_PAGE_CONTROLS_DEFAULT,
+            useWavyProgressSlider = preferences[PreferencesKeys.USE_WAVY_PROGRESS_SLIDER] ?: SettingsFields.USE_WAVY_PROGRESS_SLIDER_DEFAULT,
             displayType = preferences[PreferencesKeys.DISPLAY_TYPE] ?: SettingsFields.DISPLAY_TYPE_DEFAULT,
             recentlyRead = preferences[PreferencesKeys.RECENTLY_READ] ?: ""
         )
@@ -47,6 +50,10 @@ class PreferencesDataStore(val context: Context) {
 
     suspend fun updateShowPageControls(newValue: Boolean) {
         writeBoolSetting(context, PreferencesKeys.SHOW_PAGE_CONTROLS, newValue)
+    }
+
+    suspend fun updateUseWavyProgressSlider(newValue: Boolean) {
+        writeBoolSetting(context, PreferencesKeys.USE_WAVY_PROGRESS_SLIDER, newValue)
     }
 
     suspend fun updateDisplayType(newValue: String) {

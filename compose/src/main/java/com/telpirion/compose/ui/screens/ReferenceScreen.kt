@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ericmschmidt.classicsreader.dictionary.DictionaryViewModel
+import com.ericmschmidt.classicsreader.reader.NotesViewModel
 import com.telpirion.compose.navigation.ReferenceTab
 import com.telpirion.compose.ui.components.TopBarAction
 
@@ -19,6 +20,7 @@ fun ReferenceScreen(
     selectedTab: ReferenceTab,
     onSelectTab: (ReferenceTab) -> Unit,
     dictionaryViewModel: DictionaryViewModel,
+    notesViewModel: NotesViewModel,
     onLookupWord: (String) -> Unit,
     setTopBarActions: (List<TopBarAction>) -> Unit,
     modifier: Modifier = Modifier,
@@ -73,6 +75,7 @@ fun ReferenceScreen(
                     workId = "grammar",
                     isTranslation = false,
                     isGrammar = true,
+                    notesViewModel = notesViewModel,
                     onLookupWord = onLookupWord,
                     setTopBarActions = setTopBarActions,
                     modifier = Modifier.weight(1f),

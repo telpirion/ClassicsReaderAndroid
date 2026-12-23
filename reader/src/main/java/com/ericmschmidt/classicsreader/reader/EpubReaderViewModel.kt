@@ -26,6 +26,7 @@ data class ReaderJumpCommand(
     val chapterFilename: String? = null,
     val anchorId: String? = null,
     val progression: Double? = null,
+    val position: Int? = null,
 )
 
 data class EpubReaderUiState(
@@ -200,6 +201,23 @@ class EpubReaderViewModel(
     fun jumpToHref(href: String) {
         if (href.isBlank()) return
         val cmd = ReaderJumpCommand(id = ++jumpCounter, href = href)
+        _uiState.update { it.copy(pendingJump = cmd) }
+    }
+
+    fun jumpToAnchor(
+        chapterFilename: String,
+        anchorId: String? = null,
+        progression: Double? = null,
+        position: Int? = null,
+    ) {
+        if (position == null && chapterFilename.isBlank()) return
+        val cmd = ReaderJumpCommand(
+            id = ++jumpCounter,
+            chapterFilename = chapterFilename.ifBlank { null },
+            anchorId = anchorId,
+            progression = progression,
+            position = position,
+        )
         _uiState.update { it.copy(pendingJump = cmd) }
     }
 
