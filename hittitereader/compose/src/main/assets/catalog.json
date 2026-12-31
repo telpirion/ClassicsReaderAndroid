@@ -1,0 +1,148 @@
+{
+  "catalogVersion": 1,
+  "app": "hittite",
+  "baseUrl": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1",
+  "flatAssets": true,
+  "works": [
+    {
+      "id": "Anitta",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "𒁹𒀀𒉌𒀉𒋫 (Anitta Text, CTH 1)",
+      "author": "Anitta, King of Kuššara",
+      "englishTitle": "The Proclamation of Anitta (CTH 1)",
+      "englishAuthor": "Anitta of Kuššara",
+      "editor": "Hethitologie-Portal Mainz / TLHdig",
+      "translator": "Transliteration & Lexical Glosses",
+      "cover": "work_default_1.webp",
+      "sourceLang": "hit",
+      "description": "The oldest known prose text in any Indo-European language (c. 17th century BCE). King Anitta recounts his father Pithana's conquest of Neša (Kaneš), his own campaigns across central Anatolia, and the cursing of Ḫattuša.",
+      "original": {
+        "file": "books/Anitta_hit.epub",
+        "sizeBytes": 657534,
+        "sha256": "e8a60a6c435433728084e7ef591fce11bb7f512dceb755e86bc13c1747591e11"
+      },
+      "translation": {
+        "file": "books/Anitta_en.epub",
+        "sizeBytes": 34139,
+        "sha256": "8be9f686a19fea8803273345fbb86d618404455f27b537c977695781045b9048"
+      }
+    },
+    {
+      "id": "Telipinu",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "𒁹𒋼𒇷𒁉𒉡 (Telipinu Proclamation, CTH 19)",
+      "author": "Telipinu, Great King of Ḫatti",
+      "englishTitle": "The Proclamation of Telipinu (CTH 19)",
+      "englishAuthor": "King Telipinu",
+      "editor": "Hethitologie-Portal Mainz / TLHdig",
+      "translator": "Transliteration & Lexical Glosses",
+      "cover": "work_default_2.webp",
+      "sourceLang": "hit",
+      "description": "A constitutional edict of Old Kingdom Ḫatti (c. 1525 BCE) surveying the reigns of Labarna, Ḫattušili I, and Muršili I before establishing strict legal rules of royal succession.",
+      "original": {
+        "file": "books/Telipinu_hit.epub",
+        "sizeBytes": 660752,
+        "sha256": "1133472008b1dc548ea9e18118b65a8df12c453a94ccc61cbd40faf1c3998042"
+      },
+      "translation": {
+        "file": "books/Telipinu_en.epub",
+        "sizeBytes": 37397,
+        "sha256": "a4ed04904956b78f118f601f83e844c7f9a69c0ce87c3fe71980d55cf5a679ae"
+      }
+    },
+    {
+      "id": "HattusiliApology",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "𒁹𒄩𒀜𒌅𒅆𒇷 (Apology of Ḫattušili III, CTH 81)",
+      "author": "Ḫattušili III, Great King of Ḫatti",
+      "englishTitle": "The Apology of Ḫattušili III (CTH 81)",
+      "englishAuthor": "Ḫattušili III",
+      "editor": "Hethitologie-Portal Mainz / TLHdig",
+      "translator": "Transliteration & Lexical Glosses",
+      "cover": "work_default_3.webp",
+      "sourceLang": "hit",
+      "description": "The autobiographical defense of Great King Ḫattušili III (c. 1265 BCE), crediting the goddess Šauška (Ištar) of Šamuḫa for his rise to the Hittite throne over his nephew Urḫi-Teššub.",
+      "original": {
+        "file": "books/HattusiliApology_hit.epub",
+        "sizeBytes": 679713,
+        "sha256": "f1a05792861cc4ba0f08c988c0448e570131f8aad9a36a1bfb9925a91817ef98"
+      },
+      "translation": {
+        "file": "books/HattusiliApology_en.epub",
+        "sizeBytes": 56528,
+        "sha256": "1c1bcb16a170c66a50347b4e1c5537c8c30eac022410f6aee6ace00ca5245153"
+      }
+    },
+    {
+      "id": "HittiteLaws",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "𒋺𒆪 𒇽𒀸 (Hittite Laws, CTH 291)",
+      "author": "Royal Chancery of Ḫattuša",
+      "englishTitle": "The Hittite Laws — Tablet I (CTH 291)",
+      "englishAuthor": "Royal Chancery of Ḫattuša",
+      "editor": "Hethitologie-Portal Mainz / TLHdig",
+      "translator": "Transliteration & Lexical Glosses",
+      "cover": "work_default_1.webp",
+      "sourceLang": "hit",
+      "description": "The great Old Hittite legal compilation ('If a man...'), covering homicide, assault, property restitution, marriage, and agricultural obligations with notably restorative penalties.",
+      "original": {
+        "file": "books/HittiteLaws_hit.epub",
+        "sizeBytes": 666901,
+        "sha256": "75f18b70fcd16dadd1c41bfd94aafb46f67996153bdf2578d88ed7cea802abd2"
+      },
+      "translation": {
+        "file": "books/HittiteLaws_en.epub",
+        "sizeBytes": 47572,
+        "sha256": "b383da5011d7d8e7e0ec4a32d11aeecaafb9988316c7c3b62f85e42584134986"
+      }
+    },
+    {
+      "id": "Illuyanka",
+      "version": 1,
+      "bundled": true,
+      "workType": "prose",
+      "title": "𒈲𒅋𒇻𒅀𒀭𒅗 (Myth of Illuyanka, CTH 321)",
+      "author": "Kella, Priest of the Storm God of Nerik",
+      "englishTitle": "The Myth of Illuyanka (CTH 321)",
+      "englishAuthor": "Kella of Nerik",
+      "editor": "Hethitologie-Portal Mainz / TLHdig",
+      "translator": "Transliteration & Lexical Glosses",
+      "cover": "work_default_2.webp",
+      "sourceLang": "hit",
+      "description": "Two versions of the Anatolian Purulli festival myth recounting the battle between the Storm God Tarḫunna and the primordial serpent Illuyanka.",
+      "original": {
+        "file": "books/Illuyanka_hit.epub",
+        "sizeBytes": 662774,
+        "sha256": "b9233a2c88b0bca7a0606ea9d31ef763574a6482b33d7738491df593417ef62c"
+      },
+      "translation": {
+        "file": "books/Illuyanka_en.epub",
+        "sizeBytes": 39846,
+        "sha256": "44888b0c758d9eb2cf1124594ea78f4492d3316315b05679840ef88343654a80"
+      }
+    }
+  ],
+  "grammar": {
+    "file": "hittite_grammar.epub",
+    "sizeBytes": 633201,
+    "sha256": "1825395fcfa6914ba11f467fba3c62ab2107a5b394bc9075d573d004fe5156fd",
+    "chapters": 4,
+    "indexedSections": 11
+  },
+  "dictionary": {
+    "file": "hittite.db.gz",
+    "sizeBytes": 83872,
+    "sha256": "9b0b0a714cc7cdcca67b76192be9aaf8d2eebd661cb410c8bea4a8cdab33163f",
+    "uncompressedBytes": 290816,
+    "entryCount": 430,
+    "prefixCount": 256
+  }
+}

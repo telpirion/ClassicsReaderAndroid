@@ -16,7 +16,7 @@ from prepare_repo_xmls import main as prepare_repo_xmls
 from validate_outputs import main as validate_all
 from works_catalog import DIST_DIR, WorkSpec
 
-CATALOG_VERSION = 1
+CATALOG_VERSION = 2
 DEFAULT_BASE_URL = "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1"
 
 
@@ -60,24 +60,25 @@ def write_catalogs(
     for spec, src_epub, eng_epub in books:
         app_dir = dist_dir / spec.app
         file_base = None if spec.bundled else base_url
-        by_app[spec.app].append(
-            {
-                "id": spec.id,
-                "version": 1,
-                "bundled": spec.bundled,
-                "workType": spec.work_type,
-                "title": spec.title,
-                "author": spec.author,
-                "englishTitle": spec.english_title,
-                "englishAuthor": spec.english_author,
-                "editor": spec.editor,
-                "translator": spec.translator,
-                "cover": spec.cover.name,
-                "sourceLang": spec.source_lang,
-                "original": _file_entry(src_epub, app_dir, base_url=file_base, flat_urls=flat_urls),
-                "translation": _file_entry(eng_epub, app_dir, base_url=file_base, flat_urls=flat_urls),
-            }
-        )
+        entry: dict = {
+            "id": spec.id,
+            "version": 1,
+            "bundled": spec.bundled,
+            "workType": spec.work_type,
+            "title": spec.title,
+            "author": spec.author,
+            "englishTitle": spec.english_title,
+            "englishAuthor": spec.english_author,
+            "editor": spec.editor,
+            "translator": spec.translator,
+            "cover": spec.cover.name,
+            "sourceLang": spec.source_lang,
+            "original": _file_entry(src_epub, app_dir, base_url=file_base, flat_urls=flat_urls),
+            "translation": _file_entry(eng_epub, app_dir, base_url=file_base, flat_urls=flat_urls),
+        }
+        if spec.description:
+            entry["description"] = spec.description
+        by_app[spec.app].append(entry)
 
     for app in ("latin", "greek"):
         app_dir = dist_dir / app

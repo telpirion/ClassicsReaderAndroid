@@ -1,6 +1,6 @@
 # Privacy Policy for Latin Reader and Greek Reader
 
-Last Updated: December 17, 2026
+Last Updated: December 29, 2026
 Latin Reader version: 23 (3.1.0)
 Greek Reader version: 4 (2.2.0)
 
@@ -21,9 +21,11 @@ data collection and usage for the App.
    + Usage Data: We do not track, log, or store any information regarding how you use the App, your
      reading history, or your device performance.
 
-2. Optional On-Demand Book Downloads
-   Additional public-domain classical texts (and optional catalog updates) can be downloaded directly
-   inside the App when you choose to tap **Download** or **Refresh catalog**.
+2. Optional On-Demand Book Downloads & Catalog Checks
+   Additional public-domain classical texts can be downloaded directly inside the App when you
+   choose to tap **Download**. When you open the App in the foreground, it may check a static
+   catalog manifest at most once every 6 hours (never in the background) to discover newly added
+   downloadable texts; you can also trigger this manually with **Refresh catalog**.
 
    + These requests are sent over HTTPS only to download static EPUB files and catalog manifests
      hosted on GitHub Releases (`github.com` / `release-assets.githubusercontent.com`), verified with

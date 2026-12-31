@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Stylized Devanagari shirorekha (top bar) + classical lotus/book arch emblem in warm gold -->
+    <path
+        android:fillColor="#FFE0A3"
+        android:pathData="M28,34h52v6h-52z" />
+    <path
+        android:fillColor="#FFE0A3"
+        android:pathData="M51,38h6v36h-6z" />
+    <path
+        android:fillColor="#FFE0A3"
+        android:pathData="M34,46c0,10 8,16 17,16v-6c-6,0 -11,-4 -11,-10z" />
+    <path
+        android:fillColor="#FFE0A3"
+        android:pathData="M74,46c0,10 -8,16 -17,16v-6c6,0 11,-4 11,-10z" />
+    <path
+        android:fillColor="#FFD17A"
+        android:pathData="M54,22a4,4 0 1,0 0,8a4,4 0 1,0 0,-8z" />
+</vector>

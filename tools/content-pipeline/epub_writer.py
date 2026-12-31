@@ -163,6 +163,9 @@ def _media_type(path: pathlib.Path) -> str:
         ".jpeg": "image/jpeg",
         ".png": "image/png",
         ".svg": "image/svg+xml",
+        ".ttf": "font/ttf",
+        ".otf": "font/otf",
+        ".woff2": "font/woff2",
     }.get(ext, "application/octet-stream")
 
 
@@ -248,6 +251,7 @@ def write_epub(
     *,
     cover_path: pathlib.Path | None = None,
     extra_files: dict[str, tuple[bytes, str]] | None = None,
+    embed_fonts: list[tuple[str, pathlib.Path]] | None = None,
 ) -> pathlib.Path:
     """Write a validated, deterministic EPUB 3.3 file to ``output_path``."""
     if not chapters:
@@ -318,6 +322,34 @@ def write_epub(
                 f'    <item id="extra{idx}" href="{escape(rel_href, quote=True)}" media-type="{escape(mime, quote=True)}" />'
             )
 
+    css_text = READER_CSS
+    embedded_font_entries: list[tuple[str, bytes]] = []
+    if embed_fonts:
+        font_rules: list[str] = []
+        font_families: list[str] = []
+        for idx, (family_name, font_path) in enumerate(embed_fonts, start=1):
+            if not font_path.exists():
+                continue
+            rel_href = f"fonts/{font_path.name}"
+            manifest_items.append(
+                f'    <item id="font{idx}" href="{escape(rel_href, quote=True)}" media-type="{_media_type(font_path)}" />'
+            )
+            embedded_font_entries.append((f"OEBPS/{rel_href}", font_path.read_bytes()))
+            font_rules.append(
+                f'@font-face {{\n  font-family: "{family_name}";\n  src: url("../{rel_href}");\n  font-weight: normal;\n  font-style: normal;\n}}\n'
+            )
+            font_families.append(f'"{family_name}"')
+        if font_rules:
+            css_text = (
+                '@charset "UTF-8";\n\n'
+                + "\n".join(font_rules)
+                + "\n"
+                + READER_CSS.removeprefix('@charset "UTF-8";\n').replace(
+                    'font-family: "Noto Serif", "Gentium Plus", Georgia, serif;',
+                    f'font-family: {", ".join(font_families)}, "Noto Serif", Georgia, serif;',
+                )
+            )
+
     contrib_lines: list[str] = []
     if metadata.editor:
         contrib_lines.append(
@@ -373,7 +405,9 @@ def write_epub(
         zf.writestr(_zip_info("OEBPS/content.opf"), opf_xml.encode("utf-8"))
         zf.writestr(_zip_info("OEBPS/nav.xhtml"), nav_xhtml.encode("utf-8"))
         zf.writestr(_zip_info("OEBPS/toc.ncx"), ncx_xml.encode("utf-8"))
-        zf.writestr(_zip_info("OEBPS/styles/reader.css"), READER_CSS.encode("utf-8"))
+        zf.writestr(_zip_info("OEBPS/styles/reader.css"), css_text.encode("utf-8"))
+        for arcname, font_bytes in embedded_font_entries:
+            zf.writestr(_zip_info(arcname), font_bytes)
         if cover_arcname and cover_path is not None:
             zf.writestr(_zip_info(f"OEBPS/{cover_arcname}"), cover_path.read_bytes())
         for arcname, payload in rendered_chapters:

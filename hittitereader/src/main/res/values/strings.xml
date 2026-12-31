@@ -1,0 +1,8 @@
+<resources>
+    <string name="hittitereader_app_name">Hittite Reader</string>
+    <string name="app_description">
+        Hittite Reader presents Bronze Age Anatolian royal inscriptions, laws, and myths in
+        Unicode Cuneiform (from TLHdig) alongside transliterations, lexical glosses, a
+        Hittite–English Cuneiform lexicon, and a built-in Hittite reference grammar — free and ad-free.
+    </string>
+</resources>

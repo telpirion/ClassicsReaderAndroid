@@ -257,6 +257,7 @@ class PipelineBuildTest(unittest.TestCase):
                 id="Horace", app="latin", source_lang="la", title="Carmina", author="H",
                 english_title="Odes", english_author="H", editor="", translator="",
                 work_type="poem", source_xml=r_src, english_xml=r_eng, cover=tdp / "h.webp", bundled=False,
+                description="Four books of lyric odes.",
             )
             write_catalogs([(bundled_spec, b_src, b_eng), (remote_spec, r_src, r_eng)], {}, {}, base_url=base, dist_dir=tdp)
 
@@ -267,6 +268,126 @@ class PipelineBuildTest(unittest.TestCase):
             self.assertNotIn("url", by_id["CaesarBG"]["original"])
             self.assertEqual(f"{base}/Horace_la.epub", by_id["Horace"]["original"]["url"])
             self.assertEqual(f"{base}/Horace_en.epub", by_id["Horace"]["translation"]["url"])
+            self.assertEqual("Four books of lyric odes.", by_id["Horace"]["description"])
+
+    def test_perseus_tei2_entities_beta_code_drama_and_subtext(self) -> None:
+        drama_gk = r"""<?xml version="1.0" encoding="UTF-8"?>
+        <!DOCTYPE TEI.2 PUBLIC "-//TEI P4//DTD Main DTD Driver File//EN" "tei2.dtd" [
+          <!ENTITY responsibility "Perseus">
+        ]>
+        <TEI.2><teiHeader>&responsibility;</teiHeader><text><body>
+          <div1 type="episode">
+            <milestone ed="p" n="1" unit="card"/>
+            <sp><speaker>*)antigo/nh</speaker>
+              <l>w)= koino\n au)ta/delfon *)ismh/nhs ka/ra,</l>
+              <l n="5">ou)de\n ga\r ou)/t' a)lgeino\n</l>
+            </sp>
+          </div1>
+        </body></text></TEI.2>
+        """
+        drama_en = """<?xml version="1.0" encoding="UTF-8"?>
+        <TEI.2><text><body>
+          <div1 type="episode">
+            <milestone ed="p" n="1" unit="card"/>
+            <stage>Before the palace.</stage>
+            <sp><speaker>Antigone</speaker>
+              <p>Ismene, my sister&mdash;there is nothing <milestone ed="p" n="5" unit="line"/>painful.</p>
+            </sp>
+          </div1>
+        </body></text></TEI.2>
+        """
+        multi_text_lat = """<?xml version="1.0" encoding="UTF-8"?>
+        <TEI.2><text><group>
+          <text n="Other"><body><div1 type="Speech" n="1"><p>Ignored.</p></div1></body></text>
+          <text n="Catil."><body>
+            <div1 type="Speech" n="1"><head>In Catilinam I</head>
+              <milestone n="1" unit="chapter"/><milestone n="1" unit="section"/>
+              <p>Quo usque tandem &lpar;Catilina&rpar;?</p>
+            </div1>
+          </body></text>
+        </group></text></TEI.2>
+        """
+        with tempfile.TemporaryDirectory() as td:
+            tdp = pathlib.Path(td)
+            gk_src = tdp / "ant_gk.xml"
+            en_src = tdp / "ant_en.xml"
+            gk_out = tdp / "ant_grc.epub"
+            en_out = tdp / "ant_en.epub"
+            gk_src.write_text(drama_gk, encoding="utf-8")
+            en_src.write_text(drama_en, encoding="utf-8")
+            spec = WorkSpec(
+                id="SophAnt", app="greek", source_lang="grc", title="Antigone", author="Sophocles",
+                english_title="Antigone", english_author="Sophocles", editor="Jebb", translator="Jebb",
+                work_type="poem", source_xml=gk_src, english_xml=en_src, cover=tdp / "c.webp",
+                bundled=False, is_beta_code=True,
+            )
+            convert_work_xml(gk_src, spec, is_translation=False, output_path=gk_out)
+            convert_work_xml(en_src, spec, is_translation=True, output_path=en_out)
+            self.assertEqual([], validate_epub(gk_out))
+            self.assertEqual([], validate_epub(en_out))
+            with zipfile.ZipFile(gk_out) as zf:
+                ch1 = zf.read("OEBPS/text/ch001.xhtml").decode("utf-8")
+                self.assertIn("Ἀντιγόνη", ch1)
+                self.assertIn("ὦ κοινὸν αὐτάδελφον Ἰσμήνης κάρα", ch1)
+                self.assertIn('id="b1-k1"', ch1)
+                self.assertIn('id="b1-l5"', ch1)
+            with zipfile.ZipFile(en_out) as zf:
+                ch1 = zf.read("OEBPS/text/ch001.xhtml").decode("utf-8")
+                self.assertIn("Before the palace.", ch1)
+                self.assertIn("sister\u2014there", ch1)
+                self.assertIn('id="b1-k1"', ch1)
+                self.assertIn('id="b1-l5"', ch1)
+
+            cat_src = tdp / "catil.xml"
+            cat_out = tdp / "catil_la.epub"
+            cat_src.write_text(multi_text_lat, encoding="utf-8")
+            cat_spec = WorkSpec(
+                id="CicCatil", app="latin", source_lang="la", title="In Catilinam", author="Cicero",
+                english_title="Against Catiline", english_author="Cicero", editor="Clark", translator="Yonge",
+                work_type="prose", source_xml=cat_src, english_xml=cat_src, cover=tdp / "c.webp",
+                bundled=False, text_n="Catil.",
+            )
+            convert_work_xml(cat_src, cat_spec, is_translation=False, output_path=cat_out)
+            self.assertEqual([], validate_epub(cat_out))
+            with zipfile.ZipFile(cat_out) as zf:
+                ch1 = zf.read("OEBPS/text/ch001.xhtml").decode("utf-8")
+                self.assertIn("Quo usque tandem (Catilina)?", ch1)
+                self.assertNotIn("Ignored.", ch1)
+                self.assertIn('id="b1-c1-s1"', ch1)
+
+    def test_multi_dialogue_group_text_with_stephanus_sections(self) -> None:
+        plato_gk = r"""<?xml version="1.0" encoding="UTF-8"?>
+        <TEI.2><text><group>
+          <text n="Euthyph."><body><head>*eu)qu/frwn</head>
+            <milestone unit="page" n="2"/><milestone unit="section" n="2a"/>
+            <sp><speaker>*eu)qu/frwn</speaker><p>ti/ new/teron;</p></sp>
+          </body></text>
+          <text n="Apol."><body><head>*a)pologi/a</head>
+            <p><milestone unit="page" n="17"/><milestone unit="section" n="17a"/>o(/ti me\n u(mei=s</p>
+          </body></text>
+        </group></text></TEI.2>
+        """
+        with tempfile.TemporaryDirectory() as td:
+            tdp = pathlib.Path(td)
+            src = tdp / "tet1.xml"
+            out = tdp / "PlatoTet1_grc.epub"
+            src.write_text(plato_gk, encoding="utf-8")
+            spec = WorkSpec(
+                id="PlatoTet1", app="greek", source_lang="grc", title="Tet1", author="Plato",
+                english_title="Tet1", english_author="Plato", editor="Fowler", translator="Fowler",
+                work_type="prose", source_xml=src, english_xml=src, cover=tdp / "c.webp",
+                bundled=False, is_beta_code=True,
+                toc_labels={"Euthyph.": "Euthyphro", "Apol.": "Apology"},
+            )
+            convert_work_xml(src, spec, is_translation=False, output_path=out)
+            self.assertEqual([], validate_epub(out))
+            with zipfile.ZipFile(out) as zf:
+                ch1 = zf.read("OEBPS/text/ch001.xhtml").decode("utf-8")
+                ch2 = zf.read("OEBPS/text/ch002.xhtml").decode("utf-8")
+                self.assertIn("Εὐθύφρων", ch1)
+                self.assertIn('id="b1-s2a"', ch1)
+                self.assertIn('id="b2-s17a"', ch2)
+                self.assertIn("ὅτι μὲν ὑμεῖς", ch2)
 
 
 if __name__ == "__main__":

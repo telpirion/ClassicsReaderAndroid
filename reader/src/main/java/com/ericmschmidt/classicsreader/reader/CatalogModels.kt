@@ -1,5 +1,6 @@
 package com.ericmschmidt.classicsreader.reader
 
+import com.ericmschmidt.classicsreader.data.WorkInfo
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -36,6 +37,7 @@ data class CatalogWork(
     val translator: String = "",
     val cover: String = "",
     val sourceLang: String = "",
+    val description: String = "",
     val original: CatalogFile,
     val translation: CatalogFile,
 ) {
@@ -193,6 +195,7 @@ object CatalogParser {
             translator = obj.str("translator").orEmpty(),
             cover = obj.str("cover").orEmpty(),
             sourceLang = obj.str("sourceLang").orEmpty(),
+            description = obj.str("description").orEmpty(),
             original = original,
             translation = translation,
         )
@@ -283,6 +286,58 @@ object BookStateResolver {
             return BookDownloadState.Failed(message = failureMessage, sizeBytes = sizeBytes)
         }
         return BookDownloadState.Available(sizeBytes = sizeBytes)
+    }
+}
+
+/** Foreground startup refresh throttling policy (defaults to 6 hours; never runs in background). */
+object CatalogRefreshPolicy {
+    const val DEFAULT_COOLDOWN_MS: Long = 6L * 60L * 60L * 1000L
+
+    fun shouldAutoRefresh(
+        lastRefreshedAtMs: Long,
+        nowMs: Long,
+        cooldownMs: Long = DEFAULT_COOLDOWN_MS,
+    ): Boolean {
+        if (lastRefreshedAtMs <= 0L) return true
+        val elapsed = nowMs - lastRefreshedAtMs
+        return elapsed < 0L || elapsed >= cooldownMs
+    }
+}
+
+/** Grouped Library browse view: works already readable offline vs. works available to download. */
+data class LibrarySections(
+    val onDevice: List<WorkInfo>,
+    val availableToDownload: List<WorkInfo>,
+)
+
+/** Partitions catalog works into on-device works first and not-yet-downloaded works below. */
+object LibrarySectionPartitioner {
+    fun partition(
+        works: List<WorkInfo>,
+        downloadStates: Map<String, BookDownloadState>,
+    ): LibrarySections {
+        val onDevice = ArrayList<WorkInfo>(works.size)
+        val available = ArrayList<WorkInfo>()
+        for (work in works) {
+            if (isOnDevice(work, downloadStates[work.id])) {
+                onDevice.add(work)
+            } else {
+                available.add(work)
+            }
+        }
+        return LibrarySections(onDevice = onDevice, availableToDownload = available)
+    }
+
+    fun isOnDevice(work: WorkInfo, state: BookDownloadState?): Boolean = when (state) {
+        BookDownloadState.Bundled,
+        is BookDownloadState.Downloaded,
+        is BookDownloadState.UpdateAvailable,
+        -> true
+        is BookDownloadState.Available,
+        is BookDownloadState.Downloading,
+        is BookDownloadState.Failed,
+        -> false
+        null -> work.isBundled
     }
 }
 

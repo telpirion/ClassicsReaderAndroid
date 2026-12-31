@@ -1,0 +1,123 @@
+{
+  "catalogVersion": 1,
+  "app": "sanskrit",
+  "baseUrl": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1",
+  "flatAssets": true,
+  "works": [
+    {
+      "id": "BhagavadGita",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "भगवद्गीता",
+      "author": "व्यासः",
+      "englishTitle": "The Bhagavad Gītā",
+      "englishAuthor": "Vyāsa",
+      "editor": "gita/gita",
+      "translator": "Swami Sivananda",
+      "cover": "work_default_1.webp",
+      "sourceLang": "sa",
+      "description": "The 700-verse philosophical dialogue from the Mahābhārata between Prince Arjuna and Kṛṣṇa on dharma, action, devotion, and liberation.",
+      "original": {
+        "file": "books/BhagavadGita_sa.epub",
+        "sizeBytes": 90111,
+        "sha256": "6eb1814fd27dcf083963610e2f671011266d63a3b4e602fcc72599432b92cc63"
+      },
+      "translation": {
+        "file": "books/BhagavadGita_en.epub",
+        "sizeBytes": 88989,
+        "sha256": "5363b3f2ca26d69ed9b2010e496636db63a2e6a25b2c3403e453578ee7a21fda"
+      }
+    },
+    {
+      "id": "RamayanaBala",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "रामायणम् — बालकाण्डम्",
+      "author": "वाल्मीकिः",
+      "englishTitle": "Rāmāyaṇa: Bālakāṇḍa",
+      "englishAuthor": "Vālmīki",
+      "editor": "DharmicData",
+      "translator": "Traditional English",
+      "cover": "work_default_2.webp",
+      "sourceLang": "sa",
+      "description": "Book 1 of Vālmīki's Rāmāyaṇa narrating the birth and youth of Rāma, Viśvāmitra's quest, and Rāma's marriage to Sītā.",
+      "original": {
+        "file": "books/RamayanaBala_sa.epub",
+        "sizeBytes": 236844,
+        "sha256": "ce550e91ee447c69774131964a5a00c0ad7834775931c95b20d3602d3ef1dd5a"
+      },
+      "translation": {
+        "file": "books/RamayanaBala_en.epub",
+        "sizeBytes": 201763,
+        "sha256": "bd49dc729438fdfdc0f3b59e1d82c197d837e20c5569d6169de9ae16a2743df3"
+      }
+    },
+    {
+      "id": "RamayanaAranya",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "रामायणम् — अरण्यकाण्डम्",
+      "author": "वाल्मीकिः",
+      "englishTitle": "Rāmāyaṇa: Araṇyakāṇḍa",
+      "englishAuthor": "Vālmīki",
+      "editor": "DharmicData",
+      "translator": "Traditional English",
+      "cover": "work_default_3.webp",
+      "sourceLang": "sa",
+      "description": "Book 3 of Vālmīki's Rāmāyaṇa chronicling the forest exile of Rāma, Sītā, and Lakṣmaṇa and the abduction of Sītā by Rāvaṇa.",
+      "original": {
+        "file": "books/RamayanaAranya_sa.epub",
+        "sizeBytes": 266979,
+        "sha256": "54196b03cc941caf894bf39ab8cf7f7a9a82da1c3aacb6ed6e24020ed97e3c5e"
+      },
+      "translation": {
+        "file": "books/RamayanaAranya_en.epub",
+        "sizeBytes": 223875,
+        "sha256": "4cb4200e07e7826bb82f5b9f2707f04bbe634dd3708d2a86edf9f55a0dc8ed01"
+      }
+    },
+    {
+      "id": "RamayanaSundara",
+      "version": 1,
+      "bundled": true,
+      "workType": "poem",
+      "title": "रामायणम् — सुन्दरकाण्डम्",
+      "author": "वाल्मीकिः",
+      "englishTitle": "Rāmāyaṇa: Sundarakāṇḍa",
+      "englishAuthor": "Vālmīki",
+      "editor": "DharmicData",
+      "translator": "Traditional English",
+      "cover": "work_default_1.webp",
+      "sourceLang": "sa",
+      "description": "Book 5 of Vālmīki's Rāmāyaṇa following Hanumān's leap across the ocean to Laṅkā in search of Sītā.",
+      "original": {
+        "file": "books/RamayanaSundara_sa.epub",
+        "sizeBytes": 264994,
+        "sha256": "9b8eacd8b60af860820a64529c2dff75bcd757de192a17402969d6d0d9e582dd"
+      },
+      "translation": {
+        "file": "books/RamayanaSundara_en.epub",
+        "sizeBytes": 238721,
+        "sha256": "78ccf0c153566cbce92f718ffdbdde9b3c690eb6d4a61230a296380c952e8200"
+      }
+    }
+  ],
+  "grammar": {
+    "file": "sanskrit_grammar.epub",
+    "sizeBytes": 12370,
+    "sha256": "b9c8a55c967049bc8874369af10a6619965fdcbf4a4618b572b50e5f1c1958c8",
+    "chapters": 6,
+    "indexedSections": 16
+  },
+  "dictionary": {
+    "file": "macdonell.db.gz",
+    "sizeBytes": 3295579,
+    "sha256": "5cc377dba9d7159269c5e4bc0f9ebb4cf3918c30b665bd488086dd37bd85ec12",
+    "uncompressedBytes": 11739136,
+    "entryCount": 20749,
+    "prefixCount": 4870
+  }
+}

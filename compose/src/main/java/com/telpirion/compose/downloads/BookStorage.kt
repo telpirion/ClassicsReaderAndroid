@@ -26,6 +26,7 @@ class BookStorage(context: Context) {
     private val appContext = context.applicationContext
     private val booksRoot: File = File(appContext.filesDir, BOOKS_DIR_NAME)
     private val cachedCatalogFile: File = File(appContext.filesDir, CACHED_CATALOG_FILENAME)
+    private val lastRefreshFile: File = File(appContext.filesDir, LAST_REFRESH_FILENAME)
 
     fun bookDir(workId: String): File {
         require(CatalogSecurity.isSafeWorkId(workId)) { "Invalid workId: $workId" }
@@ -58,6 +59,17 @@ class BookStorage(context: Context) {
         val parent = cachedCatalogFile.parentFile ?: return
         if (!parent.exists()) parent.mkdirs()
         writeAtomically(cachedCatalogFile, rawJson.toByteArray(Charsets.UTF_8))
+    }
+
+    fun readLastCatalogRefreshTimeMs(): Long = runCatching {
+        if (!lastRefreshFile.isFile) return@runCatching 0L
+        lastRefreshFile.readText(Charsets.UTF_8).trim().toLongOrNull() ?: 0L
+    }.getOrDefault(0L)
+
+    fun writeLastCatalogRefreshTimeMs(timestampMs: Long) {
+        val parent = lastRefreshFile.parentFile ?: return
+        if (!parent.exists()) parent.mkdirs()
+        writeAtomically(lastRefreshFile, timestampMs.toString().toByteArray(Charsets.UTF_8))
     }
 
     fun scanInstalled(): Map<String, InstalledBook> {
@@ -153,5 +165,6 @@ class BookStorage(context: Context) {
         private const val BOOKS_DIR_NAME = "books"
         private const val MANIFEST_FILENAME = "manifest.json"
         private const val CACHED_CATALOG_FILENAME = "catalog_cache.json"
+        private const val LAST_REFRESH_FILENAME = "catalog_last_refresh.txt"
     }
 }

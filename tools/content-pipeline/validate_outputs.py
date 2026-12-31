@@ -23,6 +23,8 @@ from works_catalog import DIST_DIR, SOURCES_DIR
 OPF_NS = "http://www.idpf.org/2007/opf"
 CONTAINER_NS = "urn:oasis:names:tc:opendocument:xmlns:container"
 HTML_NUM_ENTITY_RE = re.compile(r"&#x?[0-9a-fA-F]+;")
+BETA_CODE_ARTIFACT_RE = re.compile(r"[*][)(/\\=+|]*[A-Za-z]|[A-Za-z][)(/\\=+|]{1,3}[A-Za-z]?")
+RAW_ENTITY_RE = re.compile(r"&(?!amp;|lt;|gt;|quot;|apos;|#)[A-Za-z][A-Za-z0-9._-]*;")
 
 
 def validate_epub(epub_path: pathlib.Path, *, check_nfc: bool = True) -> list[str]:
@@ -82,11 +84,22 @@ def validate_epub(epub_path: pathlib.Path, *, check_nfc: bool = True) -> list[st
                 non_nfc = count_non_nfc_chars(text)
                 if non_nfc > 0:
                     errors.append(f"{full} contains {non_nfc} non-NFC code points")
+            if RAW_ENTITY_RE.search(text):
+                errors.append(f"{full} contains unresolved named XML entity")
             try:
                 doc = ET.fromstring(text.encode("utf-8"))
             except ET.ParseError as err:
                 errors.append(f"{full} invalid XHTML: {err}")
                 continue
+            if epub_path.name.endswith("_grc.epub") and full.startswith("OEBPS/text/"):
+                body_el = doc.find(".//{http://www.w3.org/1999/xhtml}body")
+                if body_el is not None:
+                    # Check body text outside headings for leaked Perseus Beta Code.
+                    for p_el in body_el.iter("{http://www.w3.org/1999/xhtml}p"):
+                        p_txt = "".join(p_el.itertext())
+                        if BETA_CODE_ARTIFACT_RE.search(p_txt):
+                            errors.append(f"{full} contains leaked Beta Code: {p_txt[:80]!r}")
+                            break
             doc_ids: set[str] = set()
             for el in doc.iter():
                 eid = el.attrib.get("id")

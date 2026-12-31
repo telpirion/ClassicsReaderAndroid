@@ -1,5 +1,5 @@
 {
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "app": "latin",
   "baseUrl": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1",
   "flatAssets": true,
@@ -226,6 +226,60 @@
         "sizeBytes": 92549,
         "sha256": "af75569cde67510060d8cd1b1c8c22ea19a5a8316b224c403ec5fec01f53e7dc",
         "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SenApoc_en.epub"
+      }
+    },
+    {
+      "id": "VergEcl",
+      "version": 1,
+      "bundled": false,
+      "workType": "poem",
+      "title": "Eclogues",
+      "author": "P. Vergilius Maro",
+      "englishTitle": "Eclogues",
+      "englishAuthor": "Vergil",
+      "editor": "J. B. Greenough",
+      "translator": "J. B. Greenough",
+      "cover": "work_default_1.webp",
+      "sourceLang": "la",
+      "description": "Vergil's ten pastoral poems (Bucolics) depict shepherds conversing in idealized rural landscapes while reflecting on poetry, love, politics, and the upheaval of late Republican Rome.",
+      "original": {
+        "file": "books/VergEcl_la.epub",
+        "sizeBytes": 58732,
+        "sha256": "5e9052e2593cc7f5e7986ab8110773b41266b6355d7f474a860db027b60b4cd3",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/VergEcl_la.epub"
+      },
+      "translation": {
+        "file": "books/VergEcl_en.epub",
+        "sizeBytes": 63730,
+        "sha256": "b5d637cceb5a05208befca1324c78c93918b52f3e2eadc91745fb7ff7b3ca1cf",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/VergEcl_en.epub"
+      }
+    },
+    {
+      "id": "CicCatil",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "In Catilinam",
+      "author": "M. Tullius Cicero",
+      "englishTitle": "Against Catiline",
+      "englishAuthor": "Cicero",
+      "editor": "Albert Clark",
+      "translator": "C. D. Yonge",
+      "cover": "work_default_2.webp",
+      "sourceLang": "la",
+      "description": "Cicero's four famous consular speeches delivered in 63 BCE exposing and defeating the conspiracy of Lucius Sergius Catilina against the Roman Republic.",
+      "original": {
+        "file": "books/CicCatil_la.epub",
+        "sizeBytes": 72310,
+        "sha256": "d628996eca79e15e0d2d28a5573fa7ebdd305142b5f2373bc4faf9266418ac6e",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/CicCatil_la.epub"
+      },
+      "translation": {
+        "file": "books/CicCatil_en.epub",
+        "sizeBytes": 84067,
+        "sha256": "9d7673caa156d1cab09548694b7717b3762e98ba5b3fc3020268228f70ff2c45",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/CicCatil_en.epub"
       }
     }
   ],

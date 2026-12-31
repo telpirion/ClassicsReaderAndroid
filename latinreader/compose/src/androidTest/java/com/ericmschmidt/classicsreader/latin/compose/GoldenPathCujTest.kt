@@ -378,6 +378,10 @@ class GoldenPathCujTest {
         composeTestRule.waitUntil(5_000) {
             composeTestRule.onNodeWithTag(LIBRARY_WORK_LIST_TAG).isDisplayed()
         }
+        composeTestRule.onNodeWithText("On this device").assertIsDisplayed()
+        composeTestRule.onNodeWithTag(LIBRARY_WORK_LIST_TAG)
+            .performScrollToNode(hasText("Available to download"))
+        composeTestRule.onNodeWithText("Available to download").assertIsDisplayed()
         composeTestRule.onNodeWithTag(LIBRARY_WORK_LIST_TAG)
             .performScrollToNode(hasText("Carmina", substring = true))
         composeTestRule.onAllNodesWithText("Carmina", substring = true).onFirst().performClick()

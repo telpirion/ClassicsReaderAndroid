@@ -29,8 +29,9 @@ class MainActivity : AppCompatActivity() {
         }
         enableEdgeToEdge()
         val colorScheme = MyApplication.instance.themeColors
+        val customFontFamily = MyApplication.instance.customFontFamily
         setContent {
-            ReaderTheme(colorScheme) {
+            ReaderTheme(colorScheme = colorScheme, customFontFamily = customFontFamily) {
                 val windowSizeClass = calculateWindowSizeClass(this)
                 ReaderApp(windowSizeClass = windowSizeClass)
             }

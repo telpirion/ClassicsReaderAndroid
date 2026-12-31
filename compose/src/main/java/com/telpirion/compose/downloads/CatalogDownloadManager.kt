@@ -23,6 +23,7 @@ import com.ericmschmidt.classicsreader.reader.BookDownloadState
 import com.ericmschmidt.classicsreader.reader.BookStateResolver
 import com.ericmschmidt.classicsreader.reader.CatalogManifest
 import com.ericmschmidt.classicsreader.reader.CatalogParser
+import com.ericmschmidt.classicsreader.reader.CatalogRefreshPolicy
 import com.ericmschmidt.classicsreader.reader.CatalogSecurity
 import com.ericmschmidt.classicsreader.reader.CatalogWork
 import kotlinx.coroutines.CancellationException
@@ -42,14 +43,17 @@ import androidx.work.WorkInfo as WmWorkInfo
  * Android implementation of [BookDownloadManager] backed by [BookStorage] and [WorkManager].
  *
  * Loads the bundled `assets/catalog.json` offline baseline (merged with any cached refresh) and
- * scans `filesDir/books/` on startup without making network requests until the user taps Download
- * or Refresh catalog.
+ * scans `filesDir/books/` immediately on startup, then checks the remote catalog manifest once in
+ * the foreground if at least [CatalogRefreshPolicy.DEFAULT_COOLDOWN_MS] (6 hours) has elapsed
+ * since the last successful refresh. Never refreshes in the background.
  */
 class CatalogDownloadManager(
     context: Context,
     private val library: Library,
     private val scope: CoroutineScope,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val autoRefreshOnInit: Boolean = true,
 ) : BookDownloadManager {
 
     private val appContext = context.applicationContext
@@ -76,15 +80,19 @@ class CatalogDownloadManager(
 
     init {
         scope.launch {
-            val (manifest, installed) = withContext(ioDispatcher) {
+            val (manifest, installed, lastRefreshMs) = withContext(ioDispatcher) {
                 val bundled = library.getCatalogAssetName()?.let { storage.readBundledCatalog(it) }
                 val cached = storage.readCachedCatalog()
                 val chosen = chooseManifest(bundled, cached)
-                chosen to storage.scanInstalled()
+                Triple(chosen, storage.scanInstalled(), storage.readLastCatalogRefreshTimeMs())
             }
             _manifest.value = manifest
             _installed.value = installed
             recompute()
+
+            if (autoRefreshOnInit && CatalogRefreshPolicy.shouldAutoRefresh(lastRefreshMs, clock())) {
+                refreshCatalog()
+            }
         }
 
         scope.launch {
@@ -187,6 +195,7 @@ class CatalogDownloadManager(
                     throw IOException("Remote catalog app mismatch.")
                 }
                 storage.writeCachedCatalog(raw)
+                storage.writeLastCatalogRefreshTimeMs(clock())
                 chooseManifest(bundled, manifest) ?: manifest
             }
             _manifest.value = parsed
@@ -222,7 +231,12 @@ class CatalogDownloadManager(
             val catWork = manifest?.worksById?.get(work.id)
             val state = computeState(work.isBundled, work.id, catWork, installed[work.id], workers[work.id], localFailures[work.id])
             states[work.id] = state
-            merged.add(applyStatePaths(work, state))
+            val enriched = if (work.description.isBlank() && !catWork?.description.isNullOrBlank()) {
+                work.copy(description = catWork.description)
+            } else {
+                work
+            }
+            merged.add(applyStatePaths(enriched, state))
         }
 
         // Surface any newly published works added to a refreshed catalog.json without requiring an app update.
@@ -283,6 +297,7 @@ class CatalogDownloadManager(
         englishAuthor = englishAuthor,
         editor = editor,
         translator = translator,
+        description = description,
         workType = if (workType.equals("poem", ignoreCase = true)) WorkInfo.WorkType.POEM else WorkInfo.WorkType.PROSE,
         image = defaultImages[index.mod(defaultImages.size)],
         format = WorkInfo.ContentFormat.EPUB,

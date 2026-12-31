@@ -23,8 +23,10 @@ import com.ericmschmidt.classicsreader.data.PreferencesState
 import com.ericmschmidt.classicsreader.data.WorkInfo
 import com.ericmschmidt.classicsreader.data.placeholders.PseudoLibrary
 import com.ericmschmidt.classicsreader.reader.BookDownloadState
+import com.ericmschmidt.classicsreader.reader.LibrarySectionPartitioner
 import com.ericmschmidt.classicsreader.ui.components.PrettyCardLazyList
 import com.ericmschmidt.classicsreader.ui.components.PrettyCardLazyVerticalGrid
+import com.ericmschmidt.classicsreader.ui.components.WorkSection
 import com.telpirion.compose.R
 import com.telpirion.compose.ui.DevicePreviews
 import kotlinx.coroutines.launch
@@ -78,6 +80,19 @@ fun ListDetailPane(
     val badgeDownloaded = stringResource(R.string.badge_downloaded)
     val badgeUpdate = stringResource(R.string.badge_update)
     val badgeFailed = stringResource(R.string.badge_failed)
+    val sectionOnDeviceTitle = stringResource(R.string.library_section_on_device)
+    val sectionAvailableTitle = stringResource(R.string.library_section_available)
+    val sections: List<WorkSection>? = remember(works, downloadStates, sectionOnDeviceTitle, sectionAvailableTitle) {
+        val partitioned = LibrarySectionPartitioner.partition(works.toList(), downloadStates)
+        if (partitioned.availableToDownload.isEmpty()) {
+            null
+        } else {
+            listOf(
+                WorkSection("on_device", sectionOnDeviceTitle, partitioned.onDevice),
+                WorkSection("available", sectionAvailableTitle, partitioned.availableToDownload),
+            )
+        }
+    }
     val badgeForWork: (WorkInfo) -> String? = remember(
         downloadStates,
         badgeDownload,
@@ -137,6 +152,7 @@ fun ListDetailPane(
                         isTranslation = isTranslation,
                         works = works,
                         badgeForWork = badgeForWork,
+                        sections = sections,
                     )
                 } else {
                     PrettyCardLazyList(
@@ -147,6 +163,7 @@ fun ListDetailPane(
                         isTranslation = isTranslation,
                         works = works,
                         badgeForWork = badgeForWork,
+                        sections = sections,
                     )
                 }
             }

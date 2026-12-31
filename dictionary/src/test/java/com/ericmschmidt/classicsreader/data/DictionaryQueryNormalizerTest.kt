@@ -94,4 +94,34 @@ class DictionaryQueryNormalizerTest {
         val gzOut = SQLiteDictionaryDataSource.wrapIfGzipped(gzBuf.toByteArray().inputStream()).use { it.readBytes() }
         assertEquals(payload.toList(), gzOut.toList())
     }
+
+    @Test
+    fun normalizeAndParseSanskritDevanagariIastAndHittiteCuneiform() {
+        // Devanāgarī preserves vowel matras and virama while stripping daṇḍas/Vedic pitch accents.
+        assertEquals("धर्म", DictionaryQueryNormalizer.normalizeHeadword("धर्म।", isGreek = true))
+        assertEquals("आत्मन्", DictionaryQueryNormalizer.normalizeHeadword("आत्मन्", isGreek = true))
+        assertEquals("कृष्ण", DictionaryQueryNormalizer.normalizeHeadword("कृष्ण", isGreek = true))
+
+        // IAST diacritics fold cleanly to ASCII for the betacode/transliteration B-tree index.
+        val iastTerm = DictionaryQueryNormalizer.parse("ātman", isGreek = true) as ParsedDictionaryQuery.Term
+        assertEquals("atman", iastTerm.betaCode)
+        val iastKrsna = DictionaryQueryNormalizer.parse("kṛṣṇa", isGreek = true) as ParsedDictionaryQuery.Term
+        assertEquals("krsna", iastKrsna.betaCode)
+        val iastStem = DictionaryQueryNormalizer.parse("dharm-", isGreek = true) as ParsedDictionaryQuery.PartialStem
+        assertEquals("dharm", iastStem.betaCodeStem)
+
+        // Unicode Cuneiform (supplementary plane U+12000..U+1254F) stays intact across normalization & upper-bound.
+        val watar = "𒉿𒀀𒋻"
+        assertEquals(watar, DictionaryQueryNormalizer.normalizeHeadword(watar, isGreek = true))
+        val cuneiTerm = DictionaryQueryNormalizer.parse(watar, isGreek = true) as ParsedDictionaryQuery.Term
+        assertEquals(watar, cuneiTerm.normalized)
+        assertNull(cuneiTerm.betaCode)
+        val upper = DictionaryQueryNormalizer.prefixUpperBound(watar)
+        assertTrue(upper > watar)
+        assertEquals(3, upper.codePointCount(0, upper.length))
+
+        // Hittite Latin transliteration with ḫ / š folds cleanly to ASCII.
+        val hitTerm = DictionaryQueryNormalizer.parse("ḫattušili", isGreek = true) as ParsedDictionaryQuery.Term
+        assertEquals("hattusili", hitTerm.betaCode)
+    }
 }

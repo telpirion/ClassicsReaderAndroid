@@ -53,6 +53,8 @@
     <string name="badge_downloaded">Downloaded</string>
     <string name="badge_update">Update</string>
     <string name="badge_failed">Retry</string>
+    <string name="library_section_on_device">On this device</string>
+    <string name="library_section_available">Available to download</string>
     <string name="reader_book_not_downloaded">This book is not downloaded on this device. Open it from the Library to download.</string>
     <string name="cd_reading_progress_slider">Reading progress</string>
     <string name="pref_use_wavy_progress_slider">Wavy progress slider</string>

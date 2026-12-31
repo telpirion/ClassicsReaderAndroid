@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#16325C"
+        android:pathData="M0,0h108v108h-108z" />
+    <!-- Stylized cuneiform wedges (horizontal + vertical + Winkelhaken) in warm sandstone gold -->
+    <path
+        android:fillColor="#F5D5A8"
+        android:pathData="M24,36 L40,30 L40,42 Z M38,34 H82 V38 H38 Z" />
+    <path
+        android:fillColor="#F5D5A8"
+        android:pathData="M24,54 L40,48 L40,60 Z M38,52 H74 V56 H38 Z" />
+    <path
+        android:fillColor="#F5D5A8"
+        android:pathData="M54,26 L60,40 L48,40 Z M52,38 V82 H56 V38 Z" />
+    <path
+        android:fillColor="#E9B872"
+        android:pathData="M68,60 L82,52 L76,68 Z" />
+</vector>

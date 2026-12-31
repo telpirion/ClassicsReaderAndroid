@@ -3,6 +3,7 @@ package com.ericmschmidt.classicsreader.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
@@ -33,6 +34,7 @@ fun PrettyCardLazyVerticalGrid(
     onCardClick : (WorkInfo) -> Unit = {},
     works: Array<WorkInfo> = library.getCatalogWorks().toTypedArray(),
     badgeForWork: (WorkInfo) -> String? = { null },
+    sections: List<WorkSection>? = null,
 ) {
     LazyVerticalGrid(
         modifier = modifier.padding(8.dp),
@@ -40,18 +42,46 @@ fun PrettyCardLazyVerticalGrid(
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        items(
-            items = works,
-            key = { work -> work.id}
-        ) {
-            PrettyCard(
-                modifier = modifier,
-                workInfo = it,
-                isSelected = selectedWork?.id == it.id,
-                onCardClick = onCardClick,
-                isTranslation = isTranslation,
-                badgeText = badgeForWork(it),
-            )
+        if (sections != null) {
+            val visibleSections = sections.filter { it.works.isNotEmpty() }
+            visibleSections.forEachIndexed { sectionIndex, section ->
+                item(
+                    key = "section_header_${section.key}",
+                    span = { GridItemSpan(maxLineSpan) },
+                ) {
+                    WorkSectionHeader(
+                        title = section.title,
+                        showTopDivider = sectionIndex > 0,
+                    )
+                }
+                items(
+                    items = section.works,
+                    key = { work -> work.id },
+                ) {
+                    PrettyCard(
+                        modifier = Modifier,
+                        workInfo = it,
+                        isSelected = selectedWork?.id == it.id,
+                        onCardClick = onCardClick,
+                        isTranslation = isTranslation,
+                        badgeText = badgeForWork(it),
+                    )
+                }
+            }
+        } else {
+            items(
+                items = works,
+                key = { work -> work.id }
+            ) {
+                PrettyCard(
+                    modifier = Modifier,
+                    workInfo = it,
+                    isSelected = selectedWork?.id == it.id,
+                    onCardClick = onCardClick,
+                    isTranslation = isTranslation,
+                    badgeText = badgeForWork(it),
+                )
+            }
         }
     }
 }

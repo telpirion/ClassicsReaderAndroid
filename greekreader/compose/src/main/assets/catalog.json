@@ -1,5 +1,5 @@
 {
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "app": "greek",
   "baseUrl": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1",
   "flatAssets": true,
@@ -174,6 +174,114 @@
         "sizeBytes": 296773,
         "sha256": "af44fc7501db06fc39a4b21139439d9a981bf87097faec9498f1cdc89b0333a7",
         "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/PlatoRep_en.epub"
+      }
+    },
+    {
+      "id": "PlatoTet1",
+      "version": 1,
+      "bundled": false,
+      "workType": "prose",
+      "title": "Euthyphro, Apology, Crito, Phaedo",
+      "author": "Plato",
+      "englishTitle": "Euthyphro, Apology, Crito, Phaedo",
+      "englishAuthor": "Plato",
+      "editor": "Harold North Fowler",
+      "translator": "Harold North Fowler",
+      "cover": "work_default_3.webp",
+      "sourceLang": "grc",
+      "description": "Plato's First Tetralogy follows the trial, imprisonment, and final day of Socrates, examining piety, civic duty, philosophy, and the immortality of the soul.",
+      "original": {
+        "file": "books/PlatoTet1_grc.epub",
+        "sizeBytes": 180553,
+        "sha256": "b4f3dfeb59c41018700917733effd9310e0bb193336b8b33557101c8cdeb2aaa",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/PlatoTet1_grc.epub"
+      },
+      "translation": {
+        "file": "books/PlatoTet1_en.epub",
+        "sizeBytes": 149074,
+        "sha256": "cd5ed6ad34db7624730406b0e515072dfe963fd2ede603268f8f632cde1a4773",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/PlatoTet1_en.epub"
+      }
+    },
+    {
+      "id": "SophAnt",
+      "version": 1,
+      "bundled": false,
+      "workType": "poem",
+      "title": "Antigone",
+      "author": "Sophocles",
+      "englishTitle": "Antigone",
+      "englishAuthor": "Sophocles",
+      "editor": "Sir Richard Jebb",
+      "translator": "Sir Richard Jebb",
+      "cover": "work_default_1.webp",
+      "sourceLang": "grc",
+      "description": "Sophocles' tragedy dramatizes the clash between Antigone's duty to divine law and family and King Creon's civic decree forbidding the burial of Polynices.",
+      "original": {
+        "file": "books/SophAnt_grc.epub",
+        "sizeBytes": 82501,
+        "sha256": "01e2581b34031c4b843bd5cfeaa8d816dfdafa2482881041f4f3a426cdced7fc",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SophAnt_grc.epub"
+      },
+      "translation": {
+        "file": "books/SophAnt_en.epub",
+        "sizeBytes": 71112,
+        "sha256": "77eedda579767751eb9baf2df52d0d49094cf7809f515093086ec5f7a08eb05b",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/SophAnt_en.epub"
+      }
+    },
+    {
+      "id": "EurBacch",
+      "version": 1,
+      "bundled": false,
+      "workType": "poem",
+      "title": "Bacchae",
+      "author": "Euripides",
+      "englishTitle": "Bacchae",
+      "englishAuthor": "Euripides",
+      "editor": "Gilbert Murray",
+      "translator": "T. A. Buckley",
+      "cover": "work_default_2.webp",
+      "sourceLang": "grc",
+      "description": "Euripides' late masterpiece depicts the arrival of the god Dionysus in Thebes and the tragic confrontation with King Pentheus, who refuses to recognize his divinity.",
+      "original": {
+        "file": "books/EurBacch_grc.epub",
+        "sizeBytes": 85804,
+        "sha256": "36df14250eaaf6078d57c885e2c404f7ea3e1fb1f3fd0dda3ef1af718a8b2154",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/EurBacch_grc.epub"
+      },
+      "translation": {
+        "file": "books/EurBacch_en.epub",
+        "sizeBytes": 70294,
+        "sha256": "783b449471d545fe2d78d915a61b73247a708b0812526adf16e58b82fb7cbbf2",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/EurBacch_en.epub"
+      }
+    },
+    {
+      "id": "HesWD",
+      "version": 1,
+      "bundled": false,
+      "workType": "poem",
+      "title": "Works and Days",
+      "author": "Hesiod",
+      "englishTitle": "Works and Days",
+      "englishAuthor": "Hesiod",
+      "editor": "Hugh G. Evelyn-White",
+      "translator": "Hugh G. Evelyn-White",
+      "cover": "work_default_3.webp",
+      "sourceLang": "grc",
+      "description": "Hesiod's archaic didactic poem blends myth—including Prometheus, Pandora, and the Five Ages of Man—with practical counsel on justice, honest labor, and the farming year.",
+      "original": {
+        "file": "books/HesWD_grc.epub",
+        "sizeBytes": 74354,
+        "sha256": "aa366a306815d877f3b1b7d1747f5c806f63b15b65603f7be3f467a48458cb60",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/HesWD_grc.epub"
+      },
+      "translation": {
+        "file": "books/HesWD_en.epub",
+        "sizeBytes": 66010,
+        "sha256": "ab6ee14b547e31904803873508f0f2e8507f277d209f4c3fdc4b60ed77187683",
+        "url": "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/HesWD_en.epub"
       }
     }
   ],

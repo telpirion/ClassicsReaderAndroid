@@ -1,0 +1,8 @@
+<resources>
+    <string name="sanskritreader_app_name">Sanskrit Reader</string>
+    <string name="app_description">
+        Sanskrit Reader provides classic Sanskrit texts in Devanāgarī with aligned English
+        translations, Macdonell\'s Practical Sanskrit Dictionary with IAST search, and a
+        built-in Sanskrit reference grammar — free and ad-free.
+    </string>
+</resources>

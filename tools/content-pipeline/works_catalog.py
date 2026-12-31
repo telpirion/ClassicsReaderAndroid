@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import pathlib
 from dataclasses import dataclass
 
@@ -9,12 +10,23 @@ PIPELINE_DIR = pathlib.Path(__file__).resolve().parent
 REPO_ROOT = PIPELINE_DIR.parent.parent
 SOURCES_DIR = PIPELINE_DIR / "sources"
 DIST_DIR = PIPELINE_DIR / "dist"
+CLASSICS_TOOLS_DIR = pathlib.Path(
+    os.environ.get("CLASSICS_FORMATTING_TOOLS_DIR", str(REPO_ROOT.parent / "ClassicsFormattingTools"))
+) / "Classics"
 
 LATIN_RAW = REPO_ROOT / "latinreader/src/main/res/raw"
 LATIN_DRAWABLE = REPO_ROOT / "latinreader/src/main/res/drawable"
 GREEK_RAW = REPO_ROOT / "greekreader/src/main/res/raw"
 GREEK_DRAWABLE = REPO_ROOT / "greekreader/src/main/res/drawable"
 CORE_DRAWABLE = REPO_ROOT / "core/src/main/res/drawable"
+
+
+def _external_source(staged_name: str, classics_rel: str) -> pathlib.Path:
+    """Prefer staged file in ``sources/``; fall back to sibling ClassicsFormattingTools repo."""
+    staged = SOURCES_DIR / staged_name
+    if staged.exists():
+        return staged
+    return CLASSICS_TOOLS_DIR / classics_rel
 
 
 @dataclass(frozen=True)
@@ -34,6 +46,9 @@ class WorkSpec:
     cover: pathlib.Path
     bundled: bool
     toc_labels: dict[str, str] | None = None
+    text_n: str | None = None
+    is_beta_code: bool = False
+    description: str = ""
 
 
 LYSIAS_TITLES: dict[str, str] = {
@@ -220,6 +235,49 @@ WORKS: list[WorkSpec] = [
         cover=LATIN_DRAWABLE / "work_apocolocyntosis.webp",
         bundled=False,
     ),
+    WorkSpec(
+        id="VergEcl",
+        app="latin",
+        source_lang="la",
+        title="Eclogues",
+        author="P. Vergilius Maro",
+        english_title="Eclogues",
+        english_author="Vergil",
+        editor="J. B. Greenough",
+        translator="J. B. Greenough",
+        work_type="poem",
+        source_xml=_external_source("verg_ecl_lat.xml", "Vergil/opensource/verg.ecl_lat.xml"),
+        english_xml=_external_source("verg_ecl_eng.xml", "Vergil/opensource/verg.ecl_eng.xml"),
+        cover=CORE_DRAWABLE / "work_default_1.webp",
+        bundled=False,
+        toc_labels={str(i): f"Eclogue {i}" for i in range(1, 11)},
+        description=(
+            "Vergil's ten pastoral poems (Bucolics) depict shepherds conversing in idealized rural landscapes "
+            "while reflecting on poetry, love, politics, and the upheaval of late Republican Rome."
+        ),
+    ),
+    WorkSpec(
+        id="CicCatil",
+        app="latin",
+        source_lang="la",
+        title="In Catilinam",
+        author="M. Tullius Cicero",
+        english_title="Against Catiline",
+        english_author="Cicero",
+        editor="Albert Clark",
+        translator="C. D. Yonge",
+        work_type="prose",
+        source_xml=_external_source("cic_oct1_lat.xml", "Cicero/opensource/cic.oct1_lat.xml"),
+        english_xml=_external_source("cic_yonge2_eng.xml", "Cicero/opensource/cic.yonge2_eng.xml"),
+        cover=CORE_DRAWABLE / "work_default_2.webp",
+        bundled=False,
+        text_n="Catil.",
+        toc_labels={"1": "In Catilinam I", "2": "In Catilinam II", "3": "In Catilinam III", "4": "In Catilinam IV"},
+        description=(
+            "Cicero's four famous consular speeches delivered in 63 BCE exposing and defeating the conspiracy "
+            "of Lucius Sergius Catilina against the Roman Republic."
+        ),
+    ),
     # --- Greek (5 bundled + 2 remote candidates) ---
     WorkSpec(
         id="AristotlePol",
@@ -333,5 +391,96 @@ WORKS: list[WorkSpec] = [
         english_xml=SOURCES_DIR / "plato_republic_eng.xml",
         cover=CORE_DRAWABLE / "work_default_2.webp",
         bundled=False,
+    ),
+    WorkSpec(
+        id="PlatoTet1",
+        app="greek",
+        source_lang="grc",
+        title="Euthyphro, Apology, Crito, Phaedo",
+        author="Plato",
+        english_title="Euthyphro, Apology, Crito, Phaedo",
+        english_author="Plato",
+        editor="Harold North Fowler",
+        translator="Harold North Fowler",
+        work_type="prose",
+        source_xml=_external_source("plat_tet1_gk.xml", "Plato/opensource/plat.tet1_gk.xml"),
+        english_xml=_external_source("plat_tet1_eng.xml", "Plato/opensource/plat.tet1_eng.xml"),
+        cover=CORE_DRAWABLE / "work_default_3.webp",
+        bundled=False,
+        is_beta_code=True,
+        toc_labels={
+            "Euthyph.": "Euthyphro",
+            "Apol.": "Apology",
+            "Crito": "Crito",
+            "Phaedo": "Phaedo",
+        },
+        description=(
+            "Plato's First Tetralogy follows the trial, imprisonment, and final day of Socrates, examining "
+            "piety, civic duty, philosophy, and the immortality of the soul."
+        ),
+    ),
+    WorkSpec(
+        id="SophAnt",
+        app="greek",
+        source_lang="grc",
+        title="Antigone",
+        author="Sophocles",
+        english_title="Antigone",
+        english_author="Sophocles",
+        editor="Sir Richard Jebb",
+        translator="Sir Richard Jebb",
+        work_type="poem",
+        source_xml=_external_source("soph_ant_gk.xml", "Sophocles/opensource/soph.ant_gk.xml"),
+        english_xml=_external_source("soph_ant_eng.xml", "Sophocles/opensource/soph.ant_eng.xml"),
+        cover=CORE_DRAWABLE / "work_default_1.webp",
+        bundled=False,
+        is_beta_code=True,
+        description=(
+            "Sophocles' tragedy dramatizes the clash between Antigone's duty to divine law and family "
+            "and King Creon's civic decree forbidding the burial of Polynices."
+        ),
+    ),
+    WorkSpec(
+        id="EurBacch",
+        app="greek",
+        source_lang="grc",
+        title="Bacchae",
+        author="Euripides",
+        english_title="Bacchae",
+        english_author="Euripides",
+        editor="Gilbert Murray",
+        translator="T. A. Buckley",
+        work_type="poem",
+        source_xml=_external_source("eur_ba_gk.xml", "Euripides/opensource/eur.ba_gk.xml"),
+        english_xml=_external_source("eur_ba_eng.xml", "Euripides/opensource/eur.ba_eng.xml"),
+        cover=CORE_DRAWABLE / "work_default_2.webp",
+        bundled=False,
+        is_beta_code=True,
+        description=(
+            "Euripides' late masterpiece depicts the arrival of the god Dionysus in Thebes and the "
+            "tragic confrontation with King Pentheus, who refuses to recognize his divinity."
+        ),
+    ),
+    WorkSpec(
+        id="HesWD",
+        app="greek",
+        source_lang="grc",
+        title="Works and Days",
+        author="Hesiod",
+        english_title="Works and Days",
+        english_author="Hesiod",
+        editor="Hugh G. Evelyn-White",
+        translator="Hugh G. Evelyn-White",
+        work_type="poem",
+        source_xml=_external_source("hes_wd_gk.xml", "Hesiod/opensource/hes.wd_gk.xml"),
+        english_xml=_external_source("hes_wd_eng.xml", "Hesiod/opensource/hes.wd_eng.xml"),
+        cover=CORE_DRAWABLE / "work_default_3.webp",
+        bundled=False,
+        is_beta_code=True,
+        toc_labels={"WD": "Works and Days"},
+        description=(
+            "Hesiod's archaic didactic poem blends myth—including Prometheus, Pandora, and the Five Ages "
+            "of Man—with practical counsel on justice, honest labor, and the farming year."
+        ),
     ),
 ]

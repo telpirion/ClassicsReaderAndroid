@@ -1,5 +1,6 @@
 package com.ericmschmidt.classicsreader.reader
 
+import com.ericmschmidt.classicsreader.data.WorkInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -30,6 +31,7 @@ class CatalogModelsTest {
                   "author": "Horace",
                   "englishTitle": "Odes",
                   "englishAuthor": "Horace",
+                  "description": "Four books of lyric poetry.",
                   "original": {
                     "file": "books/Horace_la.epub",
                     "sizeBytes": 148996,
@@ -60,6 +62,7 @@ class CatalogModelsTest {
         assertEquals("latin", manifest.app)
         assertEquals(1, manifest.works.size)
         val horace = manifest.worksById["Horace"]!!
+        assertEquals("Four books of lyric poetry.", horace.description)
         assertEquals(304_770L, horace.totalSizeBytes)
         assertEquals(
             "https://github.com/telpirion/ClassicsReaderAndroid/releases/download/catalog-v1/Horace_la.epub",
@@ -170,5 +173,43 @@ class CatalogModelsTest {
         assertEquals("305 KB", BookSizeFormatter.format(304_770L))
         assertEquals("1.2 MB", BookSizeFormatter.format(1_240_686L))
         assertEquals("2 MB", BookSizeFormatter.format(2_000_000L))
+    }
+
+    @Test
+    fun catalogRefreshPolicy_enforcesSixHourCooldown() {
+        val sixHours = CatalogRefreshPolicy.DEFAULT_COOLDOWN_MS
+        assertEquals(6L * 60L * 60L * 1000L, sixHours)
+        assertTrue(CatalogRefreshPolicy.shouldAutoRefresh(lastRefreshedAtMs = 0L, nowMs = 1_000L))
+        assertFalse(CatalogRefreshPolicy.shouldAutoRefresh(lastRefreshedAtMs = 1_000_000L, nowMs = 1_000_000L + sixHours - 1L))
+        assertTrue(CatalogRefreshPolicy.shouldAutoRefresh(lastRefreshedAtMs = 1_000_000L, nowMs = 1_000_000L + sixHours))
+        assertTrue(CatalogRefreshPolicy.shouldAutoRefresh(lastRefreshedAtMs = 1_000_000L, nowMs = 1_000_000L + sixHours + 60_000L))
+        // Backwards wall-clock jump should not lock out refreshes indefinitely.
+        assertTrue(CatalogRefreshPolicy.shouldAutoRefresh(lastRefreshedAtMs = 5_000_000L, nowMs = 4_000_000L))
+    }
+
+    @Test
+    fun librarySectionPartitioner_separatesOnDeviceFromAvailableToDownload() {
+        val bundled = WorkInfo(id = "CaesarBG", title = "De Bello Gallico", isBundled = true)
+        val downloaded = WorkInfo(id = "Horace", title = "Carmina", isBundled = false)
+        val updatable = WorkInfo(id = "Petronius", title = "Satyricon", isBundled = false)
+        val available = WorkInfo(id = "VergEcl", title = "Eclogues", isBundled = false)
+        val downloading = WorkInfo(id = "CicCatil", title = "In Catilinam", isBundled = false)
+        val failed = WorkInfo(id = "SalJug", title = "Bellum Jugurthinum", isBundled = false)
+
+        val states = mapOf(
+            "CaesarBG" to BookDownloadState.Bundled,
+            "Horace" to BookDownloadState.Downloaded(1, "/a.epub", "/b.epub"),
+            "Petronius" to BookDownloadState.UpdateAvailable(1, 2, 100L, "/c.epub", "/d.epub"),
+            "VergEcl" to BookDownloadState.Available(120_000L),
+            "CicCatil" to BookDownloadState.Downloading(0.4f),
+            "SalJug" to BookDownloadState.Failed("offline", 200_000L),
+        )
+
+        val sections = LibrarySectionPartitioner.partition(
+            works = listOf(bundled, available, downloaded, downloading, updatable, failed),
+            downloadStates = states,
+        )
+        assertEquals(listOf("CaesarBG", "Horace", "Petronius"), sections.onDevice.map { it.id })
+        assertEquals(listOf("VergEcl", "CicCatil", "SalJug"), sections.availableToDownload.map { it.id })
     }
 }
