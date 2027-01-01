@@ -34,6 +34,7 @@ android {
 }
 
 dependencies {
+    api(project(":shared:core"))
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.compose.foundation)

@@ -1,7 +1,8 @@
 package com.ericmschmidt.classicsreader.data
 
-import java.text.Normalizer
-import java.util.Locale
+import com.ericmschmidt.classicsreader.utilities.CodePoints
+import com.ericmschmidt.classicsreader.utilities.CodePoints.appendCodePointCompat
+import com.ericmschmidt.classicsreader.utilities.UnicodeNormalizer
 
 /** Parsed user dictionary query supporting exact/prefix, romanized transliteration (Beta Code / IAST / Hittite), and trailing-hyphen stems. */
 sealed interface ParsedDictionaryQuery {
@@ -27,10 +28,10 @@ sealed interface ParsedDictionaryQuery {
 }
 
 /**
- * Pure-JVM query normalization mirroring the content pipeline's `normalize_headword` and
+ * Multiplatform query normalization mirroring the content pipeline's `normalize_headword` and
  * `betacode` transliteration index across Latin, Greek, Sanskrit (Devanāgarī / IAST), and
  * Hittite (Unicode Cuneiform / transliteration) so lookups hit the API-24-compatible
- * `COLLATE BINARY` B-tree indexes identically on all devices.
+ * `COLLATE BINARY` B-tree indexes identically on Android, Desktop, and iOS.
  */
 object DictionaryQueryNormalizer {
 
@@ -44,14 +45,13 @@ object DictionaryQueryNormalizer {
         if (containsDevanagari(raw)) {
             return normalizeDevanagari(raw)
         }
-        val decomposed = Normalizer.normalize(raw, Normalizer.Form.NFD)
+        val decomposed = UnicodeNormalizer.normalizeNfd(raw)
         val out = StringBuilder(decomposed.length)
         for (ch in decomposed) {
-            if (Character.getType(ch) == Character.NON_SPACING_MARK.toInt()) continue
-            if (!ch.isLetter()) continue
+            if (UnicodeNormalizer.isNonSpacingMark(ch)) continue
+            if (!UnicodeNormalizer.isLetter(ch)) continue
             val lower = ch.lowercaseChar()
             if (isGreek && (lower == '\u03c2' || lower == '\u03f2')) {
-                // Fold final sigma (ς) and lunate sigma (ϲ) into medial sigma (σ).
                 out.append('\u03c3')
             } else {
                 out.append(lower)
@@ -66,10 +66,10 @@ object DictionaryQueryNormalizer {
      */
     fun normalizeBetaCode(raw: String): String {
         if (raw.isBlank()) return ""
-        val decomposed = Normalizer.normalize(raw, Normalizer.Form.NFD)
+        val decomposed = UnicodeNormalizer.normalizeNfd(raw)
         val out = StringBuilder(decomposed.length)
         for (ch in decomposed) {
-            if (Character.getType(ch) == Character.NON_SPACING_MARK.toInt()) continue
+            if (UnicodeNormalizer.isNonSpacingMark(ch)) continue
             val lower = ch.lowercaseChar()
             if (lower in 'a'..'z') {
                 out.append(lower)
@@ -78,9 +78,9 @@ object DictionaryQueryNormalizer {
         return out.toString()
     }
 
-    /** Returns true if [raw] contains any ASCII or diacritic Latin letter (e.g. Beta Code, IAST, Hittite transliteration). */
+    /** Returns true if [raw] contains any ASCII or diacritic Latin letter. */
     fun containsAsciiLetter(raw: String): Boolean {
-        val decomposed = Normalizer.normalize(raw, Normalizer.Form.NFD)
+        val decomposed = UnicodeNormalizer.normalizeNfd(raw)
         for (ch in decomposed) {
             if (ch in 'a'..'z' || ch in 'A'..'Z') return true
         }
@@ -93,20 +93,18 @@ object DictionaryQueryNormalizer {
     fun containsCuneiform(raw: String): Boolean {
         var i = 0
         while (i < raw.length) {
-            val cp = Character.codePointAt(raw, i)
+            val cp = CodePoints.codePointAt(raw, i)
             if (cp in 0x12000..0x1254F) return true
-            i += Character.charCount(cp)
+            i += CodePoints.charCount(cp)
         }
         return false
     }
 
     private fun normalizeDevanagari(raw: String): String {
-        val nfc = Normalizer.normalize(raw, Normalizer.Form.NFC)
+        val nfc = UnicodeNormalizer.normalizeNfc(raw)
         val out = StringBuilder(nfc.length)
         for (ch in nfc) {
             val code = ch.code
-            // Keep Devanāgarī letters, vowel signs (matras), anusvāra, visarga, and virama;
-            // drop Vedic pitch accents (U+0951..U+0954), daṇḍas (U+0964..U+0965), digits, and whitespace.
             if (code in 0x0901..0x094F || code in 0x0958..0x0963 || code in 0x0971..0x097F) {
                 out.append(ch)
             }
@@ -118,11 +116,11 @@ object DictionaryQueryNormalizer {
         val out = StringBuilder(raw.length)
         var i = 0
         while (i < raw.length) {
-            val cp = Character.codePointAt(raw, i)
+            val cp = CodePoints.codePointAt(raw, i)
             if (cp in 0x12000..0x1254F) {
-                out.appendCodePoint(cp)
+                out.appendCodePointCompat(cp)
             }
-            i += Character.charCount(cp)
+            i += CodePoints.charCount(cp)
         }
         return out.toString()
     }
@@ -130,13 +128,13 @@ object DictionaryQueryNormalizer {
     /** Exclusive upper bound for a `COLLATE BINARY` prefix range query (`col >= p AND col < hi`). */
     fun prefixUpperBound(prefix: String): String {
         if (prefix.isEmpty()) return ""
-        val lastCp = Character.codePointBefore(prefix, prefix.length)
-        val cutIndex = prefix.length - Character.charCount(lastCp)
-        if (lastCp >= Character.MAX_CODE_POINT) return prefix + "\u0000"
+        val lastCp = CodePoints.codePointBefore(prefix, prefix.length)
+        val cutIndex = prefix.length - CodePoints.charCount(lastCp)
+        if (lastCp >= CodePoints.MAX_CODE_POINT) return prefix + "\u0000"
         val nextCp = lastCp + 1
         return buildString(prefix.length + 2) {
             append(prefix, 0, cutIndex)
-            appendCodePoint(nextCp)
+            appendCodePointCompat(nextCp)
         }
     }
 
@@ -156,7 +154,7 @@ object DictionaryQueryNormalizer {
         val effective = betaCode ?: normalized
 
         if (isStem) {
-            if (effective.codePointCount(0, effective.length) < MIN_STEM_LENGTH) {
+            if (CodePoints.count(effective) < MIN_STEM_LENGTH) {
                 return ParsedDictionaryQuery.StemTooShort(effective)
             }
             return ParsedDictionaryQuery.PartialStem(

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+    xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+    xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+    xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+    IgnorableNamespaces="uap rescap">
+
+  <!-- Exact Microsoft Partner Center identity matching legacy ClassicsReaderWindows (25342ErSchmid.LatinReader). -->
+  <Identity
+      Name="25342ErSchmid.LatinReader"
+      Publisher="CN=29C1DBCC-BFDE-4A70-A39C-78B117134E60"
+      Version="3.2.0.0"
+      ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Latin Reader</DisplayName>
+    <PublisherDisplayName>Eric Schmidt</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily
+        Name="Windows.Desktop"
+        MinVersion="10.0.19041.0"
+        MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-US" />
+  </Resources>
+
+  <Applications>
+    <Application
+        Id="App"
+        Executable="app\Latin Reader.exe"
+        EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+          DisplayName="Latin Reader"
+          Description="Read classical Latin texts with integrated Lewis dictionary, Allen &amp; Greenough grammar, synced English translations, and study notes."
+          BackgroundColor="#6D0B4F"
+          Square150x150Logo="Assets\Square150x150Logo.png"
+          Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" ShortName="Latin Reader" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

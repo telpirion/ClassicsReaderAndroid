@@ -9,6 +9,9 @@ plugins {
     id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"
 }
 rootProject.name = "ClassicsReaderAndroid"
+include ':shared:core'
+include ':shared:ui'
+include ':desktop:latinreader'
 include ':core'
 include ':dictionary'
 include ':reader'

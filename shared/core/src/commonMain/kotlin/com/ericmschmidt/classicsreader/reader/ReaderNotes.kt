@@ -15,13 +15,7 @@ import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlin.math.abs
 
-/**
- * Engine- and platform-agnostic user study note (KMP-ready for Phase 9).
- *
- * A note may be anchored to a passage in a work ([workId] non-blank, with optional
- * [chapterFilename], [anchorId], [progression], and quoted [excerpt]) or stored as a general study
- * note ([workId] blank).
- */
+/** Engine- and platform-agnostic user study note shared across Android, Desktop, and iOS. */
 data class ReaderNote(
     val id: String,
     val workId: String,
@@ -102,11 +96,7 @@ object NotesFilter {
         notes.sortedWith(compareByDescending<ReaderNote> { it.updatedAtEpochMs }.thenByDescending { it.createdAtEpochMs })
 }
 
-/**
- * Reflection-free, R8-safe JSON codec for [ReaderNote] lists.
- *
- * Avoids requiring the Kotlin serialization compiler plugin in `:reader` (which `:views` depends on).
- */
+/** Reflection-free, R8-safe JSON codec for [ReaderNote] lists. */
 object ReaderNotesCodec {
     private const val FORMAT_VERSION = 1
     private val json = Json { ignoreUnknownKeys = true }

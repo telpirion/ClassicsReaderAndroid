@@ -45,10 +45,6 @@ object GrammarSectionIndex {
             .trimEnd('.')
             .lowercase()
 
-    /**
-     * Resolves [query] against [sections]. Returns the exact section/subsection href (e.g. `"1a"`),
-     * falling back to the leading numeric section (e.g. `"19a"` -> `"19"` in Smyth) when absent.
-     */
     fun lookup(sections: Map<String, String>, query: String): String? {
         if (sections.isEmpty()) return null
         val key = normalizeKey(query)
@@ -65,10 +61,6 @@ object AnchorSyncHelper {
     private val rootBookAnchorRegex = Regex("""^b[0-9]+[a-zA-Z0-9]*$""")
     private val cssIdRegex = Regex("""#([A-Za-z][A-Za-z0-9_:-]*)""")
 
-    /**
-     * Extracts a canonical element ID from Readium `Locator.Locations` fragments or a CSS selector
-     * returned by `firstVisibleElementLocator()`.
-     */
     fun extractAnchorId(fragments: List<String>, cssSelector: String? = null): String? {
         for (raw in fragments) {
             val trimmed = raw.trim().removePrefix("#")
@@ -86,7 +78,6 @@ object AnchorSyncHelper {
         return null
     }
 
-    /** Extracts `(anchorToChapter, chapterRootAnchor)` from a map of `chNNN.xhtml` -> XHTML text. */
     fun buildIndex(chapters: Map<String, String>): AnchorIndex {
         val anchorToChapter = HashMap<String, String>()
         val chapterRoot = HashMap<String, String>()
@@ -113,7 +104,6 @@ object AnchorSyncHelper {
     ): CompanionTarget? {
         if (companionChapters.isEmpty()) return null
 
-        // 1. Walk exact anchor and parent prefixes (e.g. b1-c2-s3 -> b1-c2 -> b1).
         if (!sourceAnchorId.isNullOrBlank()) {
             var candidate = sourceAnchorId.trim()
             while (candidate.isNotEmpty()) {
@@ -131,7 +121,6 @@ object AnchorSyncHelper {
             }
         }
 
-        // 2. Match chapter root book anchor (handles Livy's 4-vs-2 spine with Periochae).
         if (!sourceRootAnchor.isNullOrBlank()) {
             val targetChapter = companionIndex.anchorToChapter[sourceRootAnchor]
             if (targetChapter != null) {
@@ -143,7 +132,6 @@ object AnchorSyncHelper {
             }
         }
 
-        // 3. Fallback: same chapter filename if present, else clamped chapter index + progression.
         val filename = when {
             sourceChapterFilename in companionChapters -> sourceChapterFilename
             sourceChapterIndex >= 0 -> companionChapters[sourceChapterIndex.coerceIn(0, companionChapters.lastIndex)]
@@ -164,13 +152,12 @@ object SelectionWordCleaner {
     fun clean(raw: String?): String {
         val trimmed = raw?.trim().orEmpty()
         if (trimmed.isEmpty()) return ""
-        // Take the first whitespace-separated token if the user dragged across multiple words.
         val firstToken = trimmed.split(Regex("\\s+")).firstOrNull().orEmpty()
         return firstToken.trim { it in edgeTrimChars }
     }
 }
 
-/** Pure formatting/flattening helpers shared by reader UI and JVM unit tests. */
+/** Pure formatting/flattening helpers shared across Android, Desktop, and iOS. */
 object ReaderFormatting {
     fun fontSizeMultiplier(textSizeSp: Int): Double =
         (textSizeSp.coerceIn(12, 42) / 18.0)

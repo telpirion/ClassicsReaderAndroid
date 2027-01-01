@@ -41,7 +41,7 @@ enum class ReaderThemeMode {
     SEPIA,
 }
 
-/** Engine-agnostic display settings mapped into Readium `EpubPreferences` on Android. */
+/** Engine-agnostic display settings mapped into the active reader renderer. */
 data class ReaderDisplayPreferences(
     val textSizeSp: Int,
     val theme: ReaderThemeMode,
@@ -56,7 +56,7 @@ data class CompanionTarget(
     val position: Int? = null,
 )
 
-/** Engine-agnostic navigation contract exposed by the active reader view (KMP-ready for Phase 9). */
+/** Engine-agnostic navigation contract exposed by the active reader view across Android, Desktop, and iOS. */
 interface ReaderController {
     fun goForward(animated: Boolean = true): Boolean
     fun goBackward(animated: Boolean = true): Boolean
@@ -67,7 +67,7 @@ interface ReaderController {
     suspend fun firstVisibleAnchorId(): String?
 }
 
-/** Loaded publication handle hiding Readium's `Publication` behind a common interface. */
+/** Loaded publication handle hiding Readium / Desktop EPUB details behind a common interface. */
 interface OpenedPublication : AutoCloseable {
     val title: String
     val author: String
