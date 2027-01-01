@@ -114,6 +114,8 @@ fun DesktopReaderWorkspace(
     showPageControls: Boolean,
     useWavyProgressSlider: Boolean,
     onRecordRecentlyRead: (String) -> Unit,
+    initialPanels: Set<WorkspacePanel> = setOf(WorkspacePanel.SOURCE),
+    initialChapterIndex: Int = 0,
     modifier: Modifier = Modifier,
 ) {
     if (work == null) {
@@ -144,7 +146,7 @@ fun DesktopReaderWorkspace(
             ReaderWorkspaceState(
                 activeWorkId = work.id,
                 activeIsTranslation = isTranslation,
-                visiblePanels = setOf(WorkspacePanel.SOURCE),
+                visiblePanels = initialPanels,
             ),
         )
     }
@@ -152,7 +154,7 @@ fun DesktopReaderWorkspace(
     // Primary publication state
     var primaryPub by remember(primarySource.cacheKey) { mutableStateOf<DesktopOpenedPublication?>(null) }
     var primaryError by remember(primarySource.cacheKey) { mutableStateOf<String?>(null) }
-    var primaryChapterIndex by remember(primarySource.cacheKey) { mutableStateOf(0) }
+    var primaryChapterIndex by remember(primarySource.cacheKey) { mutableStateOf(initialChapterIndex) }
     var primaryChapter by remember(primarySource.cacheKey) { mutableStateOf<EpubChapterDocument?>(null) }
     var primaryHighlightAnchor by remember(primarySource.cacheKey) { mutableStateOf<String?>(null) }
     var primaryAnchorIndex by remember(primarySource.cacheKey) { mutableStateOf<AnchorIndex?>(null) }
@@ -193,7 +195,8 @@ fun DesktopReaderWorkspace(
             primaryPub = opened
             val savedJson = progressStore.loadLocatorJson(work.id, isTranslation)
             val saved = parseSavedDesktopLocator(savedJson)
-            val startIdx = saved?.first?.let { ch -> opened.chapterIndexFor(ch).takeIf { it >= 0 } } ?: 0
+            val startIdx = saved?.first?.let { ch -> opened.chapterIndexFor(ch).takeIf { it >= 0 } }
+                ?: initialChapterIndex.coerceIn(0, (opened.chapterFilenames.size - 1).coerceAtLeast(0))
             primaryChapterIndex = startIdx
             val doc = opened.loadChapter(startIdx)
             primaryChapter = doc

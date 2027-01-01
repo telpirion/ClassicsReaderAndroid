@@ -284,10 +284,11 @@ class DesktopDictionaryController(
 fun DesktopDictionaryView(
     controller: DesktopDictionaryController,
     compactDocked: Boolean = false,
+    initialShowToc: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val state by controller.state.collectAsState()
-    var showToc by remember { mutableStateOf(false) }
+    var showToc by remember { mutableStateOf(initialShowToc) }
 
     if (state.isLoading) {
         Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

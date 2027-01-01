@@ -21,6 +21,10 @@ dependencies {
     testImplementation(kotlin("test-junit"))
 }
 
+tasks.withType<Test> {
+    systemProperty("captureStoreScreenshots", System.getProperty("captureStoreScreenshots", "false"))
+}
+
 // Reuse canonical Latin Reader EPUBs, dictionary, grammar, cover art, and Help/About docs
 // directly from the existing repository modules with zero duplicate binary files in Git.
 tasks.named<Copy>("processResources") {

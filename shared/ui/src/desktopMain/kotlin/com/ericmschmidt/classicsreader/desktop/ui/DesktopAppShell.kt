@@ -100,6 +100,14 @@ fun DesktopAppShell(
     notesRepository: DesktopFileNotesRepository,
     dictionaryController: DesktopDictionaryController,
     openResource: (String) -> InputStream?,
+    initialDarkTheme: Boolean = false,
+    initialDestination: DesktopDestination = DesktopDestination.Library,
+    initialReferenceTab: DesktopReferenceTab = DesktopReferenceTab.Dictionary,
+    initialShowingReader: Boolean = false,
+    initialActiveWorkId: String? = null,
+    initialReaderPanels: Set<com.ericmschmidt.classicsreader.reader.WorkspacePanel> = setOf(com.ericmschmidt.classicsreader.reader.WorkspacePanel.SOURCE),
+    initialChapterIndex: Int = 0,
+    initialShowDictionaryToc: Boolean = false,
 ) {
     val scope = rememberCoroutineScope()
     val preferences by preferencesStore.preferencesFlow().collectAsState(initial = PreferencesState())
@@ -108,12 +116,12 @@ fun DesktopAppShell(
     val isRefreshing by catalogManager.isRefreshing.collectAsState()
     val dictState by dictionaryController.state.collectAsState()
 
-    var darkTheme by remember { mutableStateOf(false) }
-    var destination by remember { mutableStateOf(DesktopDestination.Library) }
-    var referenceTab by remember { mutableStateOf(DesktopReferenceTab.Dictionary) }
-    var activeReaderWorkId by remember { mutableStateOf<String?>(null) }
+    var darkTheme by remember { mutableStateOf(initialDarkTheme) }
+    var destination by remember { mutableStateOf(initialDestination) }
+    var referenceTab by remember { mutableStateOf(initialReferenceTab) }
+    var activeReaderWorkId by remember { mutableStateOf<String?>(initialActiveWorkId) }
     var activeReaderIsTranslation by remember { mutableStateOf(false) }
-    var showingReader by remember { mutableStateOf(false) }
+    var showingReader by remember { mutableStateOf(initialShowingReader) }
 
     MaterialTheme(colorScheme = if (darkTheme) darkColorScheme else lightColorScheme) {
         Surface(
@@ -227,6 +235,8 @@ fun DesktopAppShell(
                                 showPageControls = preferences.showPageControls,
                                 useWavyProgressSlider = preferences.useWavyProgressSlider,
                                 onRecordRecentlyRead = { id -> scope.launch { preferencesStore.updateRecentlyRead(id) } },
+                                initialPanels = initialReaderPanels,
+                                initialChapterIndex = initialChapterIndex,
                             )
                         } else {
                             when (destination) {
@@ -278,7 +288,10 @@ fun DesktopAppShell(
                                     }
                                     Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                                         when (referenceTab) {
-                                            DesktopReferenceTab.Dictionary -> DesktopDictionaryView(controller = dictionaryController)
+                                            DesktopReferenceTab.Dictionary -> DesktopDictionaryView(
+                                                controller = dictionaryController,
+                                                initialShowToc = initialShowDictionaryToc,
+                                            )
                                             DesktopReferenceTab.Vocab -> DesktopVocabView(controller = dictionaryController)
                                             DesktopReferenceTab.Grammar -> DesktopReaderWorkspace(
                                                 work = grammarWork,
@@ -293,6 +306,7 @@ fun DesktopAppShell(
                                                 showPageControls = preferences.showPageControls,
                                                 useWavyProgressSlider = preferences.useWavyProgressSlider,
                                                 onRecordRecentlyRead = {},
+                                                initialChapterIndex = initialChapterIndex,
                                             )
                                         }
                                     }
