@@ -55,7 +55,7 @@ compose.desktop {
             packageName = "Latin Reader"
             packageVersion = "3.2.0"
             description = "Read classical Latin texts with integrated Lewis dictionary, Allen & Greenough grammar, and synced English translations."
-            vendor = "Eric Schmidt"
+            vendor = "Telpirion.com"
             copyright = "Copyright (c) Eric Schmidt. Texts via Perseus Digital Library (CC BY-SA)."
 
             // Ensure jlink bundles HTTPS TLS, Ktor Java HttpClient, DOM XML parsing, and SQLite support.
