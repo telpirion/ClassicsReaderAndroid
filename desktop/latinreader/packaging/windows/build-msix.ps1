@@ -56,6 +56,10 @@ public static class PeRepair {
         } finally {
             handle.Free();
         }
+        FileAttributes attrs = File.GetAttributes(path);
+        if ((attrs & FileAttributes.ReadOnly) != 0) {
+            File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
         File.WriteAllBytes(path, data);
         return true;
     }
@@ -88,6 +92,7 @@ if (Test-Path $StagingDir) { Remove-Item -Recurse -Force $StagingDir }
 New-Item -ItemType Directory -Path (Join-Path $StagingDir "app") | Out-Null
 Copy-Item -Recurse -Force (Join-Path $DistDir "*") (Join-Path $StagingDir "app")
 Copy-Item -Recurse -Force (Join-Path $ScriptDir "Assets") (Join-Path $StagingDir "Assets")
+Get-ChildItem -Path $StagingDir -File -Recurse | Where-Object { $_.IsReadOnly } | ForEach-Object { $_.IsReadOnly = $false }
 
 Write-Host "2b. Checking & repairing stale jpackage PE Authenticode headers..."
 Get-ChildItem -Path (Join-Path $StagingDir "app") -Filter "*.exe" -Recurse | ForEach-Object {
