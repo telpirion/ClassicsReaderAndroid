@@ -40,8 +40,8 @@ Copy-Item -Recurse -Force (Join-Path $DistDir "*") (Join-Path $StagingDir "app")
 Copy-Item -Recurse -Force (Join-Path $ScriptDir "Assets") (Join-Path $StagingDir "Assets")
 
 $ManifestXml = Get-Content -Raw (Join-Path $ScriptDir "AppxManifest.xml")
-$ManifestXml = $ManifestXml -replace 'Version="[^"]+"', "Version=`"$Version`""
-Set-Content -Path (Join-Path $StagingDir "AppxManifest.xml") -Value $ManifestXml -Encoding UTF8
+$ManifestXml = $ManifestXml -creplace '(?s)(<Identity\b[^>]*?\b)Version="[^"]+"', "`$1Version=`"$Version`""
+Set-Content -Path (Join-Path $StagingDir "AppxManifest.xml") -Value $ManifestXml -Encoding UTF8NoBOM
 
 Write-Host "3. Locating Windows SDK makeappx.exe..."
 $MakeAppx = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter "makeappx.exe" -Recurse -ErrorAction SilentlyContinue |
